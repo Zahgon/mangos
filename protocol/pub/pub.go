@@ -19,7 +19,6 @@ package pub
 
 import (
 	"go.nanomsg.org/mangos/v3/protocol"
-	"go.nanomsg.org/mangos/v3/protocol/xpub"
 )
 
 type socket struct {
@@ -35,22 +34,15 @@ const (
 )
 
 func (s *socket) GetOption(name string) (interface{}, error) {
-	switch name {
-	case protocol.OptionRaw:
-		return false, nil
-	}
-	return s.Protocol.GetOption(name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // NewProtocol returns a new protocol implementation.
-func NewProtocol() protocol.Protocol {
-	s := &socket{
-		Protocol: xpub.NewProtocol(),
-	}
-	return s
-}
+func NewProtocol() protocol.Protocol { _ = "STUB: not implemented"; return *new(protocol.Protocol) }
 
 // NewSocket allocates a raw Socket using the PAIR protocol.
 func NewSocket() (protocol.Socket, error) {
-	return protocol.MakeSocket(NewProtocol()), nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Socket), nil
 }

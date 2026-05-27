@@ -17,7 +17,6 @@
 package inproc
 
 import (
-	"strings"
 	"sync"
 
 	"go.nanomsg.org/mangos/v3"
@@ -42,13 +41,9 @@ type inproc struct {
 
 type addr string
 
-func (a addr) String() string {
-	return strings.TrimPrefix(string(a), "inproc://")
-}
+func (a addr) String() string { _ = "STUB: not implemented"; return "" }
 
-func (addr) Network() string {
-	return "inproc"
-}
+func (addr) Network() string { _ = "STUB: not implemented"; return "" }
 
 type listener struct {
 	addr      string
@@ -75,55 +70,25 @@ func init() {
 	transport.RegisterTransport(Transport)
 }
 
-func (p *inproc) Recv() (*transport.Message, error) {
-
-	select {
-	case m := <-p.rq:
-		return m, nil
-	case <-p.closeq:
-		return nil, mangos.ErrClosed
-	case <-p.peer.closeq:
-		return nil, mangos.ErrClosed
-	}
-}
+func (p *inproc) Recv() (*transport.Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
 func (p *inproc) Send(m *mangos.Message) error {
+	_ = "STUB: not implemented"
 
 	// Upper protocols expect to have to pick header and body part.
 	// Also we need to have a fresh copy of the message for receiver, to
 	// break ownership.
-	nmsg := mangos.NewMessage(len(m.Header) + len(m.Body))
-	nmsg.Body = append(nmsg.Body, m.Header...)
-	nmsg.Body = append(nmsg.Body, m.Body...)
-	select {
-	case p.wq <- nmsg:
-		return nil
-	case <-p.closeq:
-		nmsg.Free()
-		return mangos.ErrClosed
-	case <-p.peer.closeq:
-		nmsg.Free()
-		return mangos.ErrClosed
-	}
-}
-
-func (p *inproc) Close() error {
-	p.once.Do(func() {
-		close(p.closeq)
-	})
 	return nil
 }
 
+func (p *inproc) Close() error { _ = "STUB: not implemented"; return nil }
+
 func (p *inproc) GetOption(name string) (interface{}, error) {
-	switch name {
-	case mangos.OptionRemoteAddr:
-		return p.addr, nil
-	case mangos.OptionLocalAddr:
-		return p.addr, nil
-	}
-	// We have no special properties
-	return nil, mangos.ErrBadProperty
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// We have no special properties
 
 type dialer struct {
 	addr      string
@@ -132,163 +97,39 @@ type dialer struct {
 }
 
 func (d *dialer) Dial() (transport.Pipe, error) {
-
-	var server *inproc
-	client := &inproc{
-		selfProto: d.selfProto,
-		peerProto: d.peerProto,
-		addr:      addr(d.addr),
-	}
-	client.readyq = make(chan struct{})
-	client.closeq = make(chan struct{})
-
-	listeners.mx.Lock()
-
-	// NB: No timeouts here!
-	for {
-		var l *listener
-		var ok bool
-		if l, ok = listeners.byAddr[d.addr]; !ok || l == nil {
-			listeners.mx.Unlock()
-			return nil, mangos.ErrConnRefused
-		}
-
-		if (client.selfProto != l.peerProto) ||
-			(client.peerProto != l.selfProto) {
-			listeners.mx.Unlock()
-			return nil, mangos.ErrBadProto
-		}
-
-		if len(l.accepters) != 0 {
-			server = l.accepters[len(l.accepters)-1]
-			l.accepters = l.accepters[:len(l.accepters)-1]
-			break
-		}
-
-		listeners.cv.Wait()
-		continue
-	}
-
-	listeners.mx.Unlock()
-
-	server.wq = make(chan *transport.Message)
-	server.rq = make(chan *transport.Message)
-	client.rq = server.wq
-	client.wq = server.rq
-	server.peer = client
-	client.peer = server
-
-	close(server.readyq)
-	close(client.readyq)
-	return client, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
-func (*dialer) SetOption(string, interface{}) error {
-	return mangos.ErrBadOption
-}
+// NB: No timeouts here!
 
-func (*dialer) GetOption(string) (interface{}, error) {
-	return nil, mangos.ErrBadOption
-}
+func (*dialer) SetOption(string, interface{}) error { _ = "STUB: not implemented"; return nil }
 
-func (l *listener) Listen() error {
-	listeners.mx.Lock()
-	if l.closed {
-		listeners.mx.Unlock()
-		return mangos.ErrClosed
-	}
-	if _, ok := listeners.byAddr[l.addr]; ok {
-		listeners.mx.Unlock()
-		return mangos.ErrAddrInUse
-	}
+func (*dialer) GetOption(string) (interface{}, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	l.active = true
-	listeners.byAddr[l.addr] = l
-	listeners.cv.Broadcast()
-	listeners.mx.Unlock()
-	return nil
-}
+func (l *listener) Listen() error { _ = "STUB: not implemented"; return nil }
 
-func (l *listener) Address() string {
-	return l.addr
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
 func (l *listener) Accept() (mangos.TranPipe, error) {
-	server := &inproc{
-		selfProto: l.selfProto,
-		peerProto: l.peerProto,
-		addr:      addr(l.addr),
-	}
-	server.readyq = make(chan struct{})
-	server.closeq = make(chan struct{})
-
-	listeners.mx.Lock()
-	if !l.active || l.closed {
-		listeners.mx.Unlock()
-		return nil, mangos.ErrClosed
-	}
-	l.accepters = append(l.accepters, server)
-	listeners.cv.Broadcast()
-	listeners.mx.Unlock()
-
-	select {
-	case <-server.readyq:
-		return server, nil
-	case <-server.closeq:
-		return nil, mangos.ErrClosed
-	}
+	_ = "STUB: not implemented"
+	return *new(mangos.TranPipe), nil
 }
 
-func (*listener) SetOption(string, interface{}) error {
-	return mangos.ErrBadOption
-}
+func (*listener) SetOption(string, interface{}) error { _ = "STUB: not implemented"; return nil }
 
-func (*listener) GetOption(string) (interface{}, error) {
-	return nil, mangos.ErrBadOption
-}
+func (*listener) GetOption(string) (interface{}, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (l *listener) Close() error {
-	listeners.mx.Lock()
-	if listeners.byAddr[l.addr] == l {
-		delete(listeners.byAddr, l.addr)
-	}
-	servers := l.accepters
-	l.accepters = nil
-	listeners.cv.Broadcast()
-	l.closed = true
-	listeners.mx.Unlock()
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }
 
-	for _, s := range servers {
-		close(s.closeq)
-	}
-
-	return nil
-}
-
-func (inprocTran) Scheme() string {
-	return "inproc"
-}
+func (inprocTran) Scheme() string { _ = "STUB: not implemented"; return "" }
 
 func (t inprocTran) NewDialer(addr string, sock mangos.Socket) (transport.Dialer, error) {
-	if _, err := transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-	d := &dialer{
-		addr:      addr,
-		selfProto: sock.Info().Self,
-		peerProto: sock.Info().Peer,
-	}
-	return d, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Dialer), nil
 }
 
 func (t inprocTran) NewListener(addr string, sock mangos.Socket) (transport.Listener, error) {
-	if _, err := transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-	l := &listener{
-		addr:      addr,
-		selfProto: sock.Info().Self,
-		peerProto: sock.Info().Peer,
-	}
-	return l, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }

@@ -54,207 +54,54 @@ var (
 
 const defaultQLen = 128
 
-func (s *socket) SendMsg(m *protocol.Message) error {
-	return protocol.ErrProtoOp
-}
+func (s *socket) SendMsg(m *protocol.Message) error { _ = "STUB: not implemented"; return nil }
 
 func (s *socket) RecvMsg() (*protocol.Message, error) {
+	_ = "STUB: not implemented"
 	// For now this uses a simple unified queue for the entire
 	// socket.  Later we can look at moving this to priority queues
 	// based on socket pipes.
-	tq := nilQ
-	for {
-		s.Lock()
-		if s.recvExpire > 0 {
-			tq = time.After(s.recvExpire)
-		}
-		cq := s.closeQ
-		rq := s.recvQ
-		zq := s.sizeQ
-		s.Unlock()
-		select {
-		case <-cq:
-			return nil, protocol.ErrClosed
-		case <-tq:
-			return nil, protocol.ErrRecvTimeout
-		case <-zq:
-			continue
-		case m := <-rq:
-			return m, nil
-		}
-	}
+	return nil, nil
 }
 
 func (s *socket) SetOption(name string, value interface{}) error {
-	switch name {
-
-	case protocol.OptionRecvDeadline:
-		if v, ok := value.(time.Duration); ok {
-			s.Lock()
-			s.recvExpire = v
-			s.Unlock()
-			return nil
-		}
-		return protocol.ErrBadValue
-
-	case protocol.OptionReadQLen:
-		if v, ok := value.(int); ok && v >= 0 {
-			newQ := make(chan *protocol.Message, v)
-			s.Lock()
-			s.recvQLen = v
-			oldQ := s.recvQ
-			s.recvQ = newQ
-			zq := s.sizeQ
-			s.sizeQ = make(chan struct{})
-			discard := s.resizeDiscards
-			s.Unlock()
-
-			close(zq)
-			if !discard {
-				for {
-					var m *protocol.Message
-					select {
-					case m = <-oldQ:
-					default:
-					}
-					if m == nil {
-						break
-					}
-					select {
-					case newQ <- m:
-					default:
-						m.Free()
-					}
-				}
-			}
-			return nil
-		}
-		return protocol.ErrBadValue
-
-	case "_resizeDiscards":
-		// This option is here to facilitate testing.
-		if v, ok := value.(bool); ok {
-			s.Lock()
-			s.resizeDiscards = v
-			s.Unlock()
-		}
-		return nil
-	}
-
-	return protocol.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// This option is here to facilitate testing.
 
 func (s *socket) GetOption(option string) (interface{}, error) {
-	switch option {
-	case protocol.OptionRaw:
-		return true, nil
-	case protocol.OptionRecvDeadline:
-		s.Lock()
-		v := s.recvExpire
-		s.Unlock()
-		return v, nil
-	case protocol.OptionReadQLen:
-		s.Lock()
-		v := s.recvQLen
-		s.Unlock()
-		return v, nil
-	}
-
-	return nil, protocol.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (s *socket) AddPipe(pp protocol.Pipe) error {
-	p := &pipe{
-		p:      pp,
-		s:      s,
-		closeQ: make(chan struct{}),
-	}
-	pp.SetPrivate(p)
-	s.Lock()
-	defer s.Unlock()
-	if s.closed {
-		return protocol.ErrClosed
-	}
-	go p.receiver()
-	return nil
-}
+func (s *socket) AddPipe(pp protocol.Pipe) error { _ = "STUB: not implemented"; return nil }
 
-func (s *socket) RemovePipe(pp protocol.Pipe) {
-	p := pp.GetPrivate().(*pipe)
-	close(p.closeQ)
-}
+func (s *socket) RemovePipe(pp protocol.Pipe) { _ = "STUB: not implemented"; return }
 
 func (s *socket) OpenContext() (protocol.Context, error) {
-	return nil, protocol.ErrProtoOp
+	_ = "STUB: not implemented"
+	return *new(protocol.Context), nil
 }
 
-func (*socket) Info() protocol.Info {
-	return protocol.Info{
-		Self:     Self,
-		Peer:     Peer,
-		SelfName: SelfName,
-		PeerName: PeerName,
-	}
-}
+func (*socket) Info() protocol.Info { _ = "STUB: not implemented"; return *new(protocol.Info) }
 
-func (s *socket) Close() error {
-	s.Lock()
-	if s.closed {
-		s.Unlock()
-		return protocol.ErrClosed
-	}
-	s.closed = true
-	s.Unlock()
-	close(s.closeQ)
-	return nil
-}
+func (s *socket) Close() error { _ = "STUB: not implemented"; return nil }
 
-func (p *pipe) receiver() {
-	s := p.s
-outer:
-	for {
-		m := p.p.RecvMsg()
-		if m == nil {
-			break
-		}
-
-	inner:
-		for {
-			s.Lock()
-			rq := s.recvQ
-			zq := s.sizeQ
-			s.Unlock()
-
-			select {
-			case rq <- m:
-				continue outer
-			case <-zq:
-				continue inner
-			case <-p.closeQ:
-				m.Free()
-				break outer
-			}
-		}
-	}
-	p.close()
-}
+func (p *pipe) receiver() { _ = "STUB: not implemented"; return }
 
 func (p *pipe) close() {
-	_ = p.p.Close()
+	_ = "STUB: not implemented"
+
+	// NewProtocol returns a new protocol implementation.
+	return
 }
 
-// NewProtocol returns a new protocol implementation.
-func NewProtocol() protocol.Protocol {
-	s := &socket{
-		closeQ:   make(chan struct{}),
-		sizeQ:    make(chan struct{}),
-		recvQ:    make(chan *protocol.Message, defaultQLen),
-		recvQLen: defaultQLen,
-	}
-	return s
-}
+func NewProtocol() protocol.Protocol { _ = "STUB: not implemented"; return *new(protocol.Protocol) }
 
 // NewSocket allocates a raw Socket using the PULL protocol.
 func NewSocket() (protocol.Socket, error) {
-	return protocol.MakeSocket(NewProtocol()), nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Socket), nil
 }

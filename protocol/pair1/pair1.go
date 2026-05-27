@@ -19,7 +19,6 @@ package pair1
 
 import (
 	"go.nanomsg.org/mangos/v3/protocol"
-	"go.nanomsg.org/mangos/v3/protocol/xpair1"
 )
 
 // Protocol identity information.
@@ -35,39 +34,19 @@ type socket struct {
 }
 
 func (s *socket) GetOption(name string) (interface{}, error) {
-	switch name {
-	case protocol.OptionRaw:
-		return false, nil
-	}
-	return s.Protocol.GetOption(name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (s *socket) SendMsg(m *protocol.Message) error {
-	m.Header = make([]byte, 4)
-	err := s.Protocol.SendMsg(m)
-	if err != nil {
-		m.Header = m.Header[:0]
-	}
-	return err
-}
+func (s *socket) SendMsg(m *protocol.Message) error { _ = "STUB: not implemented"; return nil }
 
-func (s *socket) RecvMsg() (*protocol.Message, error) {
-	m, err := s.Protocol.RecvMsg()
-	if err == nil && m != nil {
-		m.Header = m.Header[:0]
-	}
-	return m, err
-}
+func (s *socket) RecvMsg() (*protocol.Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // NewProtocol returns a new protocol implementation.
-func NewProtocol() protocol.Protocol {
-	s := &socket{
-		Protocol: xpair1.NewProtocol(),
-	}
-	return s
-}
+func NewProtocol() protocol.Protocol { _ = "STUB: not implemented"; return *new(protocol.Protocol) }
 
 // NewSocket allocates a raw Socket using the PAIR protocol.
 func NewSocket() (protocol.Socket, error) {
-	return protocol.MakeSocket(NewProtocol()), nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Socket), nil
 }

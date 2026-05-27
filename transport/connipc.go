@@ -16,22 +16,10 @@ package transport
 
 import (
 	"net"
-
-	"go.nanomsg.org/mangos/v3"
 )
 
 // NewConnPipeIPC allocates a new Pipe using the IPC exchange protocol.
 func NewConnPipeIPC(c net.Conn, proto ProtocolInfo) ConnPipe {
-	p := &connipc{
-		conn: conn{
-			c:       c,
-			proto:   proto,
-			options: make(map[string]interface{}),
-			maxrx:   0,
-		},
-	}
-	p.options[mangos.OptionMaxRecvSize] = 0
-	p.options[mangos.OptionLocalAddr] = c.LocalAddr()
-	p.options[mangos.OptionRemoteAddr] = c.RemoteAddr()
-	return p
+	_ = "STUB: not implemented"
+	return *new(ConnPipe)
 }

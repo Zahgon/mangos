@@ -18,175 +18,28 @@
 package main
 
 import (
-	"fmt"
-	"log"
 	"os"
-	"strconv"
-	"time"
 )
 
-func usage() {
-	fmt.Printf("Bad Usage!\n")
-	os.Exit(1)
-}
+func usage() { _ = "STUB: not implemented"; return }
 
-func doRemoteReqRepLatency(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: remote_lat <connect-to> <msg-size> <roundtrips>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msgsize: %v", err)
-	}
-	roundTrips, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad roundtrips: %v", err)
-	}
-	ReqRepLatencyClient(addr, msgSize, roundTrips)
-	os.Exit(0)
-}
+func doRemoteReqRepLatency(args []string) { _ = "STUB: not implemented"; return }
 
-func doLocalReqRepLatency(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: local_lat <connect-to> <msg-size> <roundtrips>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msgsize: %v", err)
-	}
-	roundTrips, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad roundtrips: %v", err)
-	}
-	ReqRepLatencyServer(addr, msgSize, roundTrips)
-	os.Exit(0)
-}
+func doLocalReqRepLatency(args []string) { _ = "STUB: not implemented"; return }
 
-func doRemoteLatency(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: remote_lat <connect-to> <msg-size> <roundtrips>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msgsize: %v", err)
-	}
-	roundTrips, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad roundtrips: %v", err)
-	}
-	LatencyClient(addr, msgSize, roundTrips)
-	os.Exit(0)
-}
+func doRemoteLatency(args []string) { _ = "STUB: not implemented"; return }
 
-func doLocalLatency(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: local_lat <connect-to> <msg-size> <roundtrips>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msgsize: %v", err)
-	}
-	roundTrips, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad roundtrips: %v", err)
-	}
-	LatencyServer(addr, msgSize, roundTrips)
-	os.Exit(0)
-}
+func doLocalLatency(args []string) { _ = "STUB: not implemented"; return }
 
-func doRemoteThroughput(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: remote_thr <connect-to> <msg-size> <msg-count>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msg-size: %v", err)
-	}
-	msgCount, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad msg-count: %v", err)
-	}
-	ThroughputClient(addr, msgSize, msgCount)
-	os.Exit(0)
-}
+func doRemoteThroughput(args []string) { _ = "STUB: not implemented"; return }
 
-func doLocalThroughput(args []string) {
-	if len(args) < 3 {
-		log.Fatalf("Usage: local_thr <connect-to> <msg-size> <msg-count>")
-	}
-	addr := args[0]
-	msgSize, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msg-size: %v", err)
-	}
-	msgCount, err := strconv.Atoi(args[2])
-	if err != nil {
-		log.Fatalf("Bad msg-count: %v", err)
-	}
-	ThroughputServer(addr, msgSize, msgCount)
-	os.Exit(0)
-}
+func doLocalThroughput(args []string) { _ = "STUB: not implemented"; return }
 
-func doInprocLat(args []string) {
-	if len(args) < 2 {
-		log.Fatalf("Usage: inproc_lat <msg-size> <roundtrip-count>")
-	}
+func doInprocLat(args []string) { _ = "STUB: not implemented"; return }
 
-	size, err := strconv.Atoi(args[0])
-	if err != nil {
-		log.Fatalf("Bad msg-size: %v", err)
-	}
-	count, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad roundtrip-count: %v", err)
-	}
-	go LatencyServer("inproc://inproc_lat", size, count)
-	time.Sleep(10 * time.Millisecond)
-	LatencyClient("inproc://inproc_lat", size, count)
-	os.Exit(0)
-}
+func doInprocReqRepLatency(args []string) { _ = "STUB: not implemented"; return }
 
-func doInprocReqRepLatency(args []string) {
-	if len(args) < 2 {
-		log.Fatalf("Usage: inproc_lat <msg-size> <roundtrip-count>")
-	}
-
-	size, err := strconv.Atoi(args[0])
-	if err != nil {
-		log.Fatalf("Bad msg-size: %v", err)
-	}
-	count, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad roundtrip-count: %v", err)
-	}
-	go ReqRepLatencyServer("inproc://inproc_lat", size, count)
-	time.Sleep(10 * time.Millisecond)
-	ReqRepLatencyClient("inproc://inproc_lat", size, count)
-	os.Exit(0)
-}
-
-func doInprocThr(args []string) {
-	if len(args) < 2 {
-		log.Fatalf("Usage: inproc_thr <msg-size> <msg-count>")
-	}
-
-	size, err := strconv.Atoi(args[0])
-	if err != nil {
-		log.Fatalf("Bad msg-size: %v", err)
-	}
-	count, err := strconv.Atoi(args[1])
-	if err != nil {
-		log.Fatalf("Bad msg-count: %v", err)
-	}
-	go ThroughputClient("inproc://inproc_lat", size, count)
-	ThroughputServer("inproc://inproc_lat", size, count)
-	os.Exit(0)
-}
+func doInprocThr(args []string) { _ = "STUB: not implemented"; return }
 
 func main() {
 	args := os.Args

@@ -16,7 +16,6 @@ package transport
 
 import (
 	"net"
-	"strings"
 	"sync"
 
 	"go.nanomsg.org/mangos/v3"
@@ -48,19 +47,14 @@ type Transport = mangos.Transport
 // StripScheme removes the leading scheme (such as "http://") from an address
 // string.  This is mostly a utility for benefit of transport providers.
 func StripScheme(t Transport, addr string) (string, error) {
-	if !strings.HasPrefix(addr, t.Scheme()+"://") {
-		return addr, mangos.ErrBadTran
-	}
-	return addr[len(t.Scheme()+"://"):], nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // ResolveTCPAddr is like net.ResolveTCPAddr, but it handles the
 // wildcard used in nanomsg URLs, replacing it with an empty
 // string to indicate that all local interfaces be used.
-func ResolveTCPAddr(addr string) (*net.TCPAddr, error) {
-	addr = strings.TrimPrefix(addr, "*")
-	return net.ResolveTCPAddr("tcp", addr)
-}
+func ResolveTCPAddr(addr string) (*net.TCPAddr, error) { _ = "STUB: not implemented"; return nil, nil }
 
 var lock sync.RWMutex
 var transports = map[string]Transport{}
@@ -69,19 +63,8 @@ var transports = map[string]Transport{}
 // after which it will be available for all sockets.  The
 // transport will override any others registered for the same
 // scheme.
-func RegisterTransport(t Transport) {
-	lock.Lock()
-	transports[t.Scheme()] = t
-	lock.Unlock()
-}
+func RegisterTransport(t Transport) { _ = "STUB: not implemented"; return }
 
 // GetTransport is used by a socket to lookup the transport
 // for a given scheme.
-func GetTransport(scheme string) Transport {
-	lock.RLock()
-	defer lock.RUnlock()
-	if t, ok := transports[scheme]; ok {
-		return t
-	}
-	return nil
-}
+func GetTransport(scheme string) Transport { _ = "STUB: not implemented"; return *new(Transport) }

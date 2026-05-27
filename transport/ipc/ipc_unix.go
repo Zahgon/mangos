@@ -1,3 +1,4 @@
+//go:build !windows && !plan9 && !js
 // +build !windows,!plan9,!js
 
 // Copyright 2021 The Mangos Authors
@@ -19,12 +20,9 @@
 package ipc
 
 import (
-	"errors"
 	"net"
-	"os"
 	"sync"
 	"syscall"
-	"time"
 
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
@@ -49,46 +47,17 @@ type dialer struct {
 
 // Dial implements the Dialer Dial method
 func (d *dialer) Dial() (transport.Pipe, error) {
-
-	conn, err := net.DialUnix("unix", nil, d.addr)
-	if err != nil {
-		return nil, err
-	}
-	p := transport.NewConnPipeIPC(conn, d.proto)
-	d.lock.Lock()
-	p.SetOption(mangos.OptionMaxRecvSize, d.maxRcvSize)
-	getPeer(conn, p)
-	d.lock.Unlock()
-	d.hs.Start(p)
-	return d.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
 // SetOption implements Dialer SetOption method.
-func (d *dialer) SetOption(n string, v interface{}) error {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			d.maxRcvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-	return mangos.ErrBadOption
-}
+func (d *dialer) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
 // GetOption implements Dialer GetOption method.
 func (d *dialer) GetOption(n string) (interface{}, error) {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return d.maxRcvSize, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type listener struct {
@@ -109,211 +78,59 @@ type listener struct {
 }
 
 // Listen implements the PipeListener Listen method.
-func (l *listener) Listen() error {
-	l.lock.Lock()
-	defer l.lock.Unlock()
+func (l *listener) Listen() error { _ = "STUB: not implemented"; return nil }
 
-	select {
-	case <-l.closeQ:
-		return mangos.ErrClosed
-	default:
-	}
-	listener, err := net.ListenUnix("unix", l.addr)
+// Best effort to update permissions -- note that this can fail for various reasons,
+// and it is unadvisable to rely too strongly upon it.  (It isn't portable at least.)
 
-	if err != nil && (isSyscallError(err, syscall.EADDRINUSE) || isSyscallError(err, syscall.EEXIST)) {
-		l.removeStaleIPC()
-		listener, err = net.ListenUnix("unix", l.addr)
-		if isSyscallError(err, syscall.EADDRINUSE) || isSyscallError(err, syscall.EEXIST) {
-			err = mangos.ErrAddrInUse
-		}
-	}
-	if err != nil {
-		return err
-	}
-
-	// Best effort to update permissions -- note that this can fail for various reasons,
-	// and it is unadvisable to rely too strongly upon it.  (It isn't portable at least.)
-	if l.chown {
-		_ = os.Chown(l.addr.String(), l.owner, l.group)
-	}
-	if l.chmod {
-		_ = os.Chmod(l.addr.String(), os.FileMode(l.mode))
-	}
-
-	l.listener = listener
-	go func() {
-		for {
-			conn, err := l.listener.AcceptUnix()
-			if err != nil {
-				select {
-				case <-l.closeQ:
-					return
-				default:
-					continue
-				}
-			}
-			p := transport.NewConnPipeIPC(conn, l.proto)
-			l.lock.Lock()
-			p.SetOption(mangos.OptionMaxRecvSize, l.maxRcvSize)
-			getPeer(conn, p)
-			l.lock.Unlock()
-			l.hs.Start(p)
-		}
-	}()
-	return nil
-}
-
-func (l *listener) Address() string {
-	return "ipc://" + l.addr.String()
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
 // Accept implements the PipeListener Accept method.
 func (l *listener) Accept() (transport.Pipe, error) {
-	l.lock.Lock()
-	if l.listener == nil {
-		l.lock.Unlock()
-		return nil, mangos.ErrClosed
-	}
-	l.lock.Unlock()
-	return l.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
 // Close implements the PipeListener Close method.
-func (l *listener) Close() error {
-	l.once.Do(func() {
-		l.lock.Lock()
-		l.closed = true
-		if l.listener != nil {
-			_ = l.listener.Close()
-		}
-		l.hs.Close()
-		close(l.closeQ)
-		l.lock.Unlock()
-	})
-	return nil
-}
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }
 
 // SetOption implements a stub PipeListener SetOption method.
-func (l *listener) SetOption(n string, v interface{}) error {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			l.maxRcvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case OptionIpcSocketPermissions:
-		if b, ok := v.(uint32); ok && b&uint32(os.ModePerm) == v {
-			l.mode = b
-			l.chmod = true
-			return nil
-		}
-		if b, ok := v.(os.FileMode); ok && b&os.ModePerm == v {
-			l.mode = uint32(b)
-			l.chmod = true
-			return nil
-		}
-		return mangos.ErrBadValue
-	case OptionIpcSocketOwner:
-		if b, ok := v.(int); ok {
-			l.owner = b
-			l.chown = true
-			return nil
-		}
-		return mangos.ErrBadValue
-	case OptionIpcSocketGroup:
-		if b, ok := v.(int); ok {
-			l.group = b
-			l.chown = true
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-
-	return mangos.ErrBadOption
-}
+func (l *listener) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
 // GetOption implements a stub PipeListener GetOption method.
 func (l *listener) GetOption(n string) (interface{}, error) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return l.maxRcvSize, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (l *listener) removeStaleIPC() {
-	addr := l.addr.String()
-	// if it's not a socket, then leave it alone!
-	if st, err := os.Stat(addr); err != nil || st.Mode()&os.ModeType != os.ModeSocket {
-		return
-	}
-	conn, err := net.DialTimeout("unix", l.addr.String(), 100*time.Millisecond)
-	if err != nil && isSyscallError(err, syscall.ECONNREFUSED) {
-		_ = os.Remove(l.addr.String())
-		return
-	}
-	if err == nil {
-		_ = conn.Close()
-	}
-}
+func (l *listener) removeStaleIPC() { _ = "STUB: not implemented"; return }
+
+// if it's not a socket, then leave it alone!
 
 type ipcTran int
 
 // Scheme implements the Transport Scheme method.
 func (ipcTran) Scheme() string {
-	return "ipc"
+	_ = "STUB: not implemented"
+
+	// NewDialer implements the Transport NewDialer method.
+	return ""
 }
 
-// NewDialer implements the Transport NewDialer method.
 func (t ipcTran) NewDialer(addr string, sock mangos.Socket) (transport.Dialer, error) {
-	var err error
-	d := &dialer{
-		proto: sock.Info(),
-		hs:    transport.NewConnHandshaker(),
-	}
-
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-
-	// ignoring the errors, because this cannot fail on POSIX systems;
-	// the only error conditions are if the network is not "unix"
-	d.addr, _ = net.ResolveUnixAddr("unix", addr)
-	return d, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Dialer), nil
 }
+
+// ignoring the errors, because this cannot fail on POSIX systems;
+// the only error conditions are if the network is not "unix"
 
 // NewListener implements the Transport NewListener method.
 func (t ipcTran) NewListener(addr string, sock mangos.Socket) (transport.Listener, error) {
-	var err error
-	l := &listener{
-		proto:  sock.Info(),
-		closeQ: make(chan struct{}),
-		hs:     transport.NewConnHandshaker(),
-		owner:  os.Geteuid(),
-		group:  os.Getegid(),
-	}
-
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-
-	// ignoring the errors, as it cannot fail.
-	l.addr, _ = net.ResolveUnixAddr("unix", addr)
-	return l, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }
 
-func isSyscallError(err error, code syscall.Errno) bool {
+// ignoring the errors, as it cannot fail.
 
-	var errno syscall.Errno
-	if errors.As(err, &errno) {
-		return errno == code
-	}
-	return false
-}
+func isSyscallError(err error, code syscall.Errno) bool { _ = "STUB: not implemented"; return false }

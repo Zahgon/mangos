@@ -15,14 +15,9 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
 )
 
-func staticHandler(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "STATIC")
-}
+func staticHandler(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-func addStaticHandler(mux *http.ServeMux) {
-	mux.HandleFunc("/static", staticHandler)
-}
+func addStaticHandler(mux *http.ServeMux) { _ = "STUB: not implemented"; return }

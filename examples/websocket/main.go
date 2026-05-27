@@ -17,38 +17,29 @@
 //
 // The server listens, and offers three paths:
 //
-//  - sub/    - SUB socket, publishes a message "PUB <count> <time>" each second
-//  - req/    - REQ socket, responds with a reply "REPLY <count> <time>"
-//  - static/ - static content, provided as ASCII "STATIC"
+//   - sub/    - SUB socket, publishes a message "PUB <count> <time>" each second
+//   - req/    - REQ socket, responds with a reply "REPLY <count> <time>"
+//   - static/ - static content, provided as ASCII "STATIC"
 //
 // To use:
 //
-//   $ go build .
-//   $ port=40899
-//   $ ./websocket server port & pid=$! && sleep 1
-//   $ ./websocket req $port
-//   $ ./websocket sub $port
-//   $ ./websocket static $port
-//   $ kill $pid
-//
+//	$ go build .
+//	$ port=40899
+//	$ ./websocket server port & pid=$! && sleep 1
+//	$ ./websocket req $port
+//	$ ./websocket sub $port
+//	$ ./websocket static $port
+//	$ kill $pid
 package main
 
 import (
-	"fmt"
-	"io/ioutil"
-	"net/http"
 	"os"
 	"strconv"
 )
 
-func die(format string, v ...interface{}) {
-	fmt.Fprintln(os.Stderr, fmt.Sprintf(format, v...))
-	os.Exit(1)
-}
+func die(format string, v ...interface{}) { _ = "STUB: not implemented"; return }
 
-func usage() {
-	die("Usage: %s <server|req|sub|static> <port>\n", os.Args[0])
-}
+func usage() { _ = "STUB: not implemented"; return }
 
 func main() {
 
@@ -74,27 +65,6 @@ func main() {
 	os.Exit(0)
 }
 
-func server(port int) {
-	mux := http.NewServeMux()
+func server(port int) { _ = "STUB: not implemented"; return }
 
-	addStaticHandler(mux)
-	addSubHandler(mux, port)
-	addReqHandler(mux, port)
-
-	e := http.ListenAndServe(fmt.Sprintf(":%d", port), mux)
-	die("Http server died: %v", e)
-}
-
-func staticClient(port int) {
-	url := fmt.Sprintf("http://127.0.0.1:%d/static", port)
-	resp, err := http.Get(url)
-	if err != nil {
-		die("Get failed: %v", err)
-	}
-	if resp.StatusCode != 200 {
-		die("Status code %d", resp.StatusCode)
-	}
-	body, _ := ioutil.ReadAll(resp.Body)
-	fmt.Printf("%s\n", string(body))
-	os.Exit(0)
-}
+func staticClient(port int) { _ = "STUB: not implemented"; return }

@@ -15,122 +15,64 @@
 package test
 
 import (
-	"sync"
 	"testing"
-	"time"
 
 	"go.nanomsg.org/mangos/v3"
 )
 
 // CannotSend verifies that the socket cannot send.
-func CannotSend(t *testing.T, f func() (mangos.Socket, error)) {
-	s := GetSocket(t, f)
+func CannotSend(t *testing.T, f func() (mangos.Socket, error)) { _ = "STUB: not implemented"; return }
 
-	// Not all protocols support this option, but try.
-	_ = s.SetOption(mangos.OptionSendDeadline, time.Millisecond)
-
-	MustBeError(t, s.Send([]byte{0, 1, 2, 3}), mangos.ErrProtoOp)
-	MustSucceed(t, s.Close())
-}
+// Not all protocols support this option, but try.
 
 // CannotRecv verifies that the socket cannot recv.
-func CannotRecv(t *testing.T, f func() (mangos.Socket, error)) {
-	s := GetSocket(t, f)
-	_ = s.SetOption(mangos.OptionRecvDeadline, time.Millisecond)
-
-	v, err := s.Recv()
-	MustBeError(t, err, mangos.ErrProtoOp)
-	MustBeNil(t, v)
-	MustSucceed(t, s.Close())
-}
+func CannotRecv(t *testing.T, f func() (mangos.Socket, error)) { _ = "STUB: not implemented"; return }
 
 // GetSocket returns a socket using the constructor function.
 func GetSocket(t *testing.T, f func() (mangos.Socket, error)) mangos.Socket {
-	s, err := f()
-	MustSucceed(t, err)
-	MustNotBeNil(t, s)
-	return s
+	_ = "STUB: not implemented"
+	return *new(mangos.Socket)
 }
 
 // MustClose closes the socket.
-func MustClose(t *testing.T, s mangos.Socket) {
-	MustSucceed(t, s.Close())
-}
+func MustClose(t *testing.T, s mangos.Socket) { _ = "STUB: not implemented"; return }
 
 // MustGetInfo returns the Info for the socket.
 func MustGetInfo(t *testing.T, f func() (mangos.Socket, error)) mangos.ProtocolInfo {
-	s := GetSocket(t, f)
-	id := s.Info()
-	MustClose(t, s)
-	return id
+	_ = "STUB: not implemented"
+	return *new(mangos.ProtocolInfo)
 }
 
 // ConnectPairVia connects two sockets using the given address.  The pipe event
 // hook is used for this operation, and the function does not return until both
 // sockets have seen the connection.
 func ConnectPairVia(t *testing.T, addr string, s1, s2 mangos.Socket, o1, o2 map[string]interface{}) {
-	wg1 := sync.WaitGroup{}
-	wg2 := sync.WaitGroup{}
-	wg1.Add(1)
-	wg2.Add(1)
-	h1 := s1.SetPipeEventHook(func(ev mangos.PipeEvent, p mangos.Pipe) {
-		if ev == mangos.PipeEventAttached {
-			wg1.Done()
-		}
-	})
-	h2 := s2.SetPipeEventHook(func(ev mangos.PipeEvent, p mangos.Pipe) {
-		if ev == mangos.PipeEventAttached {
-			wg2.Done()
-		}
-	})
-	MustSucceed(t, s1.ListenOptions(addr, o1))
-	MustSucceed(t, s2.SetOption(mangos.OptionDialAsynch, true))
-	MustSucceed(t, s2.DialOptions(addr, o2))
-
-	wg1.Wait()
-	wg2.Wait()
-	s1.SetPipeEventHook(h1)
-	s2.SetPipeEventHook(h2)
+	_ = "STUB: not implemented"
+	return
 }
 
 // ConnectPair is like ConnectPairVia but uses inproc.
 func ConnectPair(t *testing.T, s1 mangos.Socket, s2 mangos.Socket) {
-	ConnectPairVia(t, AddrTestInp(), s1, s2, nil, nil)
+	_ = "STUB: not implemented"
+	return
 }
 
-func MustRecv(t *testing.T, s mangos.Socket) []byte {
-	m, e := s.Recv()
-	MustSucceed(t, e)
-	MustNotBeNil(t, m)
-	return m
-}
+func MustRecv(t *testing.T, s mangos.Socket) []byte { _ = "STUB: not implemented"; return nil }
 
-func MustNotRecv(t *testing.T, s mangos.Socket, err error) {
-	m, e := s.Recv()
-	MustBeError(t, e, err)
-	MustBeNil(t, m)
-}
+func MustNotRecv(t *testing.T, s mangos.Socket, err error) { _ = "STUB: not implemented"; return }
 
 func MustRecvMsg(t *testing.T, s mangos.Socket) *mangos.Message {
-	m, e := s.RecvMsg()
-	MustSucceed(t, e)
-	MustNotBeNil(t, m)
-	return m
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func MustSendMsg(t *testing.T, s mangos.Socket, m *mangos.Message) {
-	MustSucceed(t, s.SendMsg(m))
+	_ = "STUB: not implemented"
+	return
 }
 
-func MustSend(t *testing.T, s mangos.Socket, b []byte) {
-	MustSucceed(t, s.Send(b))
-}
+func MustSend(t *testing.T, s mangos.Socket, b []byte) { _ = "STUB: not implemented"; return }
 
-func MustSendString(t *testing.T, s mangos.Socket, m string) {
-	MustSend(t, s, []byte(m))
-}
+func MustSendString(t *testing.T, s mangos.Socket, m string) { _ = "STUB: not implemented"; return }
 
-func MustRecvString(t *testing.T, s mangos.Socket, m string) {
-	b := MustRecv(t, s)
-	MustBeTrue(t, string(b) == m)
-}
+func MustRecvString(t *testing.T, s mangos.Socket, m string) { _ = "STUB: not implemented"; return }

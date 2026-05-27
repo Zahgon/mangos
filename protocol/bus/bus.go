@@ -18,7 +18,6 @@ package bus
 
 import (
 	"go.nanomsg.org/mangos/v3/protocol"
-	"go.nanomsg.org/mangos/v3/protocol/xbus"
 )
 
 type socket struct {
@@ -34,39 +33,21 @@ const (
 )
 
 func (s *socket) GetOption(name string) (interface{}, error) {
-	switch name {
-	case protocol.OptionRaw:
-		return false, nil
-	}
-	return s.Protocol.GetOption(name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (s *socket) RecvMsg() (*protocol.Message, error) {
-	m, e := s.Protocol.RecvMsg()
-	if m != nil {
-		// Strip the raw mode header, as we don't use it in cooked mode
-		m.Header = m.Header[:0]
-	}
-	return m, e
-}
+func (s *socket) RecvMsg() (*protocol.Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (s *socket) SendMsg(m *protocol.Message) error {
-	if len(m.Header) > 0 {
-		m.Header = m.Header[:0]
-	}
-	return s.Protocol.SendMsg(m)
-}
+// Strip the raw mode header, as we don't use it in cooked mode
+
+func (s *socket) SendMsg(m *protocol.Message) error { _ = "STUB: not implemented"; return nil }
 
 // NewProtocol returns a new protocol implementation.
-func NewProtocol() protocol.Protocol {
-
-	s := &socket{
-		Protocol: xbus.NewProtocol(),
-	}
-	return s
-}
+func NewProtocol() protocol.Protocol { _ = "STUB: not implemented"; return *new(protocol.Protocol) }
 
 // NewSocket allocates a raw Socket using the BUS protocol.
 func NewSocket() (protocol.Socket, error) {
-	return protocol.MakeSocket(NewProtocol()), nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Socket), nil
 }

@@ -17,9 +17,7 @@
 package surveyor
 
 import (
-	"encoding/binary"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"go.nanomsg.org/mangos/v3/protocol"
@@ -80,374 +78,83 @@ var (
 
 const defaultQLen = 128
 
-func (s *survey) cancel(err error) {
+func (s *survey) cancel(err error) { _ = "STUB: not implemented"; return }
 
-	s.once.Do(func() {
-		sock := s.sock
-		ctx := s.ctx
-
-		s.err = err
-		sock.Lock()
-		s.timer.Stop()
-		if ctx.surv == s {
-			ctx.surv = nil
-		}
-		delete(sock.surveys, s.id)
-		sock.Unlock()
-
-		// Don't close this until after we have removed it from
-		// the list of pending surveys, to prevent the receiver
-		// from trying to write to a closed channel.
-		close(s.recvQ)
-		for m := range s.recvQ {
-			m.Free()
-		}
-	})
-}
+// Don't close this until after we have removed it from
+// the list of pending surveys, to prevent the receiver
+// from trying to write to a closed channel.
 
 func (s *survey) start(qLen int, expire time.Duration) {
+	_ = "STUB: not implemented"
 	// NB: Called with the socket lock held
-	s.recvQ = make(chan *protocol.Message, qLen)
-	s.sock.surveys[s.id] = s
-	s.ctx.surv = s
-	s.timer = time.AfterFunc(expire, func() {
-		s.cancel(protocol.ErrProtoState)
-	})
+	return
 }
 
-func (c *context) SendMsg(m *protocol.Message) error {
-	s := c.s
+func (c *context) SendMsg(m *protocol.Message) error { _ = "STUB: not implemented"; return nil }
 
-	newsurv := &survey{
-		active: true,
-		id:     atomic.AddUint32(&s.nextID, 1) | 0x80000000,
-		ctx:    c,
-		sock:   s,
-	}
+// Best-effort broadcast on all pipes
 
-	m.MakeUnique()
-	m.Header = make([]byte, 4)
-	binary.BigEndian.PutUint32(m.Header, newsurv.id)
+func (c *context) RecvMsg() (*protocol.Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	s.Lock()
-	if s.closed || c.closed {
-		s.Unlock()
-		return protocol.ErrClosed
-	}
-	oldsurv := c.surv
-	newsurv.start(c.recvQLen, c.survExpire)
-	if oldsurv != nil {
-		go oldsurv.cancel(protocol.ErrCanceled)
-	}
-	pipes := make([]*pipe, 0, len(s.pipes))
-	for _, p := range s.pipes {
-		pipes = append(pipes, p)
-	}
-	s.Unlock()
+// Sometimes the recvQ can get closed ahead of
+// the closeQ, but the closeQ takes precedence.
 
-	// Best-effort broadcast on all pipes
-	for _, p := range pipes {
-		m.Clone()
-		select {
-		case p.sendQ <- m:
-		default:
-			m.Free()
-		}
-	}
-	m.Free()
-	return nil
-}
+func (c *context) close() { _ = "STUB: not implemented"; return }
 
-func (c *context) RecvMsg() (*protocol.Message, error) {
-	s := c.s
-
-	s.Lock()
-	if s.closed {
-		s.Unlock()
-		return nil, protocol.ErrClosed
-	}
-	surv := c.surv
-	timeq := nilQ
-	if c.recvExpire > 0 {
-		timeq = time.After(c.recvExpire)
-	}
-	s.Unlock()
-
-	if surv == nil {
-		return nil, protocol.ErrProtoState
-	}
-	select {
-	case <-c.closeQ:
-		return nil, protocol.ErrClosed
-
-	case m := <-surv.recvQ:
-		if m == nil {
-			// Sometimes the recvQ can get closed ahead of
-			// the closeQ, but the closeQ takes precedence.
-			return nil, surv.err
-		}
-		return m, nil
-
-	case <-timeq:
-		return nil, protocol.ErrRecvTimeout
-	}
-}
-
-func (c *context) close() {
-	if !c.closed {
-		c.closed = true
-		close(c.closeQ)
-		if surv := c.surv; surv != nil {
-			c.surv = nil
-			go surv.cancel(protocol.ErrClosed)
-		}
-	}
-}
-
-func (c *context) Close() error {
-	c.s.Lock()
-	defer c.s.Unlock()
-	if c.closed {
-		return protocol.ErrClosed
-	}
-	c.close()
-	return nil
-}
+func (c *context) Close() error { _ = "STUB: not implemented"; return nil }
 
 func (c *context) SetOption(name string, value interface{}) error {
-	switch name {
-	case protocol.OptionSurveyTime:
-		if v, ok := value.(time.Duration); ok {
-			c.s.Lock()
-			c.survExpire = v
-			c.s.Unlock()
-			return nil
-		}
-		return protocol.ErrBadValue
-
-	case protocol.OptionRecvDeadline:
-		if v, ok := value.(time.Duration); ok {
-			c.s.Lock()
-			c.recvExpire = v
-			c.s.Unlock()
-			return nil
-		}
-		return protocol.ErrBadValue
-
-	case protocol.OptionReadQLen:
-		if v, ok := value.(int); ok && v >= 0 {
-			// this will only affect new surveys
-			c.s.Lock()
-			c.recvQLen = v
-			c.s.Unlock()
-			return nil
-		}
-		return protocol.ErrBadValue
-	}
-
-	return protocol.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// this will only affect new surveys
 
 func (c *context) GetOption(option string) (interface{}, error) {
-	switch option {
-	case protocol.OptionSurveyTime:
-		c.s.Lock()
-		v := c.survExpire
-		c.s.Unlock()
-		return v, nil
-	case protocol.OptionRecvDeadline:
-		c.s.Lock()
-		v := c.recvExpire
-		c.s.Unlock()
-		return v, nil
-	case protocol.OptionReadQLen:
-		c.s.Lock()
-		v := c.recvQLen
-		c.s.Unlock()
-		return v, nil
-	}
-
-	return nil, protocol.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (p *pipe) close() {
-	_ = p.p.Close()
-}
+func (p *pipe) close() { _ = "STUB: not implemented"; return }
 
-func (p *pipe) sender() {
-outer:
-	for {
-		var m *protocol.Message
-		select {
-		case <-p.closeQ:
-			break outer
-		case m = <-p.sendQ:
-		}
+func (p *pipe) sender() { _ = "STUB: not implemented"; return }
 
-		if err := p.p.SendMsg(m); err != nil {
-			m.Free()
-			break
-		}
-	}
-	p.close()
-}
-
-func (p *pipe) receiver() {
-	s := p.s
-	for {
-		m := p.p.RecvMsg()
-		if m == nil {
-			break
-		}
-		if len(m.Body) < 4 {
-			m.Free()
-			continue
-		}
-		m.Header = append(m.Header, m.Body[:4]...)
-		m.Body = m.Body[4:]
-
-		id := binary.BigEndian.Uint32(m.Header)
-
-		s.Lock()
-		if surv, ok := s.surveys[id]; ok {
-			select {
-			case surv.recvQ <- m:
-				m = nil
-			default:
-			}
-		}
-		s.Unlock()
-
-		if m != nil {
-			m.Free()
-		}
-	}
-}
+func (p *pipe) receiver() { _ = "STUB: not implemented"; return }
 
 func (s *socket) OpenContext() (protocol.Context, error) {
-	s.Lock()
-	defer s.Unlock()
-	if s.closed {
-		return nil, protocol.ErrClosed
-	}
-	c := &context{
-		s:          s,
-		closeQ:     make(chan struct{}),
-		survExpire: s.master.survExpire,
-		recvExpire: s.master.recvExpire,
-		recvQLen:   s.master.recvQLen,
-	}
-	s.ctxs[c] = struct{}{}
-	return c, nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Context), nil
 }
 
-func (s *socket) SendMsg(m *protocol.Message) error {
-	return s.master.SendMsg(m)
-}
+func (s *socket) SendMsg(m *protocol.Message) error { _ = "STUB: not implemented"; return nil }
 
-func (s *socket) RecvMsg() (*protocol.Message, error) {
-	return s.master.RecvMsg()
-}
+func (s *socket) RecvMsg() (*protocol.Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (s *socket) AddPipe(pp protocol.Pipe) error {
-	p := &pipe{
-		p:      pp,
-		s:      s,
-		sendQ:  make(chan *protocol.Message, s.sendQLen),
-		closeQ: make(chan struct{}),
-	}
-	pp.SetPrivate(p)
-	s.Lock()
-	defer s.Unlock()
-	if s.closed {
-		return protocol.ErrClosed
-	}
-	s.pipes[p.p.ID()] = p
-	go p.receiver()
-	go p.sender()
-	return nil
-}
+func (s *socket) AddPipe(pp protocol.Pipe) error { _ = "STUB: not implemented"; return nil }
 
-func (s *socket) RemovePipe(pp protocol.Pipe) {
-	p := pp.GetPrivate().(*pipe)
-	close(p.closeQ)
-	s.Lock()
-	delete(s.pipes, pp.ID())
-	s.Unlock()
-}
+func (s *socket) RemovePipe(pp protocol.Pipe) { _ = "STUB: not implemented"; return }
 
-func (s *socket) Close() error {
-	s.Lock()
-	if s.closed {
-		s.Unlock()
-		return protocol.ErrClosed
-	}
-	s.closed = true
-	for c := range s.ctxs {
-		c.close()
-	}
-	s.Unlock()
-	return nil
-}
+func (s *socket) Close() error { _ = "STUB: not implemented"; return nil }
 
 func (s *socket) GetOption(option string) (interface{}, error) {
-	switch option {
-	case protocol.OptionRaw:
-		return false, nil
-	case protocol.OptionWriteQLen:
-		s.Lock()
-		v := s.sendQLen
-		s.Unlock()
-		return v, nil
-
-	default:
-		return s.master.GetOption(option)
-	}
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s *socket) SetOption(option string, value interface{}) error {
-	switch option {
-	case protocol.OptionWriteQLen:
-		if v, ok := value.(int); ok && v >= 0 {
-			s.Lock()
-			s.sendQLen = v
-			s.Unlock()
-			return nil
-		}
-		return protocol.ErrBadValue
-	}
-	return s.master.SetOption(option, value)
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (*socket) Info() protocol.Info {
-	return protocol.Info{
-		Self:     Self,
-		Peer:     Peer,
-		SelfName: SelfName,
-		PeerName: PeerName,
-	}
-}
+func (*socket) Info() protocol.Info { _ = "STUB: not implemented"; return *new(protocol.Info) }
 
 // NewProtocol returns a new protocol implementation.
-func NewProtocol() protocol.Protocol {
-	s := &socket{
-		pipes:    make(map[uint32]*pipe),
-		surveys:  make(map[uint32]*survey),
-		ctxs:     make(map[*context]struct{}),
-		sendQLen: defaultQLen,
-		nextID:   uint32(time.Now().UnixNano()), // quasi-random
-	}
-	s.master = &context{
-		s:          s,
-		closeQ:     make(chan struct{}),
-		recvQLen:   defaultQLen,
-		survExpire: defaultSurveyTime,
-	}
-	s.ctxs[s.master] = struct{}{}
-	return s
-}
+func NewProtocol() protocol.Protocol { _ = "STUB: not implemented"; return *new(protocol.Protocol) }
+
+// quasi-random
 
 // NewSocket allocates a new Socket using the RESPONDENT protocol.
 func NewSocket() (protocol.Socket, error) {
-	return protocol.MakeSocket(NewProtocol()), nil
+	_ = "STUB: not implemented"
+	return *new(protocol.Socket), nil
 }

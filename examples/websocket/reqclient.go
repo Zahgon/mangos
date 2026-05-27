@@ -15,33 +15,11 @@
 package main
 
 import (
-	"fmt"
-	"time"
-
-	"go.nanomsg.org/mangos/v3/protocol/req"
-
 	// register ws transport
 	_ "go.nanomsg.org/mangos/v3/transport/ws"
 )
 
 // reqClient implements the client for REQ.
-func reqClient(port int) {
-	sock, e := req.NewSocket()
-	if e != nil {
-		die("cannot make req socket: %v", e)
-	}
-	url := fmt.Sprintf("ws://127.0.0.1:%d/req", port)
-	if e = sock.Dial(url); e != nil {
-		die("cannot dial req url: %v", e)
-	}
-	// Time for TCP connection set up
-	time.Sleep(time.Millisecond * 10)
-	if e = sock.Send([]byte("Hello")); e != nil {
-		die("Cannot send req: %v", e)
-	}
-	if m, e := sock.Recv(); e != nil {
-		die("Cannot recv reply: %v", e)
-	} else {
-		fmt.Printf("%s\n", string(m))
-	}
-}
+func reqClient(port int) { _ = "STUB: not implemented"; return }
+
+// Time for TCP connection set up

@@ -16,9 +16,7 @@ package core
 
 import (
 	"sync"
-	"time"
 
-	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
 )
 
@@ -32,77 +30,35 @@ type listener struct {
 }
 
 func (l *listener) GetOption(n string) (interface{}, error) {
+	_ = "STUB: not implemented"
 	// Listeners do not keep local options; we just pass this down.
-	return l.l.GetOption(n)
+	return nil, nil
 }
 
 func (l *listener) SetOption(n string, v interface{}) error {
+	_ = "STUB: not implemented"
 	// Listeners do not keep local options; we just pass this down.
-	return l.l.SetOption(n, v)
+	return nil
 }
 
 // serve spins in a loop, calling the accepter's Accept routine.
-func (l *listener) serve() {
-	for {
-		l.Lock()
-		if l.closed {
-			l.Unlock()
-			break
-		}
-		l.Unlock()
+func (l *listener) serve() { _ = "STUB: not implemented"; return }
 
-		// If the underlying PipeListener is closed, or not
-		// listening, we expect to return back with an error.
-		if tp, err := l.l.Accept(); err == mangos.ErrClosed {
-			return
-		} else if err == nil {
-			l.s.addPipe(tp, nil, l)
-		} else {
-			// Debounce a little bit, to avoid thrashing the CPU.
-			time.Sleep(time.Second / 100)
-		}
-	}
-}
+// If the underlying PipeListener is closed, or not
+// listening, we expect to return back with an error.
+
+// Debounce a little bit, to avoid thrashing the CPU.
 
 func (l *listener) Listen() error {
+	_ = "STUB: not implemented"
 	// This function sets up a goroutine to accept inbound connections.
 	// The accepted connection will be added to a list of accepted
 	// connections.  The Listener just needs to listen continuously,
 	// as we assume that we want to continue to receive inbound
 	// connections without limit.
-
-	l.Lock()
-	if l.closed {
-		l.Unlock()
-		return mangos.ErrClosed
-	}
-	if l.active {
-		l.Unlock()
-		return mangos.ErrAddrInUse
-	}
-	l.active = true
-	l.Unlock()
-	if err := l.l.Listen(); err != nil {
-		l.Lock()
-		l.active = false
-		l.Unlock()
-		return err
-	}
-
-	go l.serve()
 	return nil
 }
 
-func (l *listener) Address() string {
-	return l.l.Address()
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
-func (l *listener) Close() error {
-	l.Lock()
-	defer l.Unlock()
-	if l.closed {
-		return mangos.ErrClosed
-	}
-	l.closed = true
-	return l.l.Close()
-}
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }

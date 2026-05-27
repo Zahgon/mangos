@@ -15,12 +15,9 @@
 package core
 
 import (
-	"math/rand"
 	"sync"
 	"time"
 
-	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/errors"
 	"go.nanomsg.org/mangos/v3/transport"
 )
 
@@ -39,176 +36,57 @@ type dialer struct {
 	closeq        chan struct{}
 }
 
-func (d *dialer) Dial() error {
-	d.Lock()
-	if d.active {
-		d.Unlock()
-		return mangos.ErrAddrInUse
-	}
-	if d.closed {
-		d.Unlock()
-		return mangos.ErrClosed
-	}
-	d.closeq = make(chan struct{})
-	d.active = true
-	d.reconnTime = d.reconnMinTime
-	if d.asynch {
-		go d.redial()
-		d.Unlock()
-		return nil
-	}
-	d.Unlock()
-	return d.dial(false)
-}
+func (d *dialer) Dial() error { _ = "STUB: not implemented"; return nil }
 
-func (d *dialer) Close() error {
-	d.Lock()
-	defer d.Unlock()
-	if d.closed {
-		return mangos.ErrClosed
-	}
-	if d.redialer != nil {
-		d.redialer.Stop()
-	}
-	d.closed = true
-	return nil
-}
+func (d *dialer) Close() error { _ = "STUB: not implemented"; return nil }
 
 func (d *dialer) GetOption(n string) (interface{}, error) {
-	switch n {
-	case mangos.OptionReconnectTime:
-		d.Lock()
-		v := d.reconnMinTime
-		d.Unlock()
-		return v, nil
-	case mangos.OptionMaxReconnectTime:
-		d.Lock()
-		v := d.reconnMaxTime
-		d.Unlock()
-		return v, nil
-	case mangos.OptionDialAsynch:
-		d.Lock()
-		v := d.asynch
-		d.Unlock()
-		return v, nil
-	}
-	if val, err := d.d.GetOption(n); err != mangos.ErrBadOption {
-		return val, err
-	}
-	// Pass it up to the socket
-	return d.s.GetOption(n)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (d *dialer) SetOption(n string, v interface{}) error {
-	switch n {
-	case mangos.OptionReconnectTime:
-		if v, ok := v.(time.Duration); ok && v >= 0 {
-			d.Lock()
-			d.reconnMinTime = v
-			d.Unlock()
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionMaxReconnectTime:
-		if v, ok := v.(time.Duration); ok && v >= 0 {
-			d.Lock()
-			d.reconnMaxTime = v
-			d.Unlock()
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionDialAsynch:
-		if v, ok := v.(bool); ok {
-			d.Lock()
-			d.asynch = v
-			d.Unlock()
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-	// Transport specific options passed down.
-	return d.d.SetOption(n, v)
-}
+// Pass it up to the socket
+
+func (d *dialer) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
+
+// Transport specific options passed down.
 
 func (d *dialer) Address() string {
-	return d.addr
+	_ = "STUB: not implemented"
+
+	// Socket calls this after the pipe is fully accepted (we got a good
+	// SP layer connection) -- this way we still get the full backoff if
+	// we achieve a TCP connect, but the upper layer protocols are mismatched,
+	// or the remote peer just rejects us (such as if an already connected
+	// pair pipe.)
+	return ""
 }
 
-// Socket calls this after the pipe is fully accepted (we got a good
-// SP layer connection) -- this way we still get the full backoff if
-// we achieve a TCP connect, but the upper layer protocols are mismatched,
-// or the remote peer just rejects us (such as if an already connected
-// pair pipe.)
-func (d *dialer) pipeConnected() {
-	d.Lock()
-	d.reconnTime = d.reconnMinTime
-	d.Unlock()
-}
+func (d *dialer) pipeConnected() { _ = "STUB: not implemented"; return }
 
 func (d *dialer) pipeClosed() {
+	_ = "STUB: not implemented"
 	// We always want to sleep a little bit after the pipe closed down,
 	// to avoid spinning hard.  This can happen if we connect, but the
 	// peer refuses to accept our protocol.  Injecting at least a little
 	// delay should help.
-	d.Lock()
-	time.AfterFunc(d.reconnTime, d.redial)
-	d.Unlock()
+	return
 }
 
-func (d *dialer) dial(redial bool) error {
-	d.Lock()
-	if d.closed {
-		d.Unlock()
-		return errors.ErrClosed
-	}
-	if d.asynch {
-		redial = true
-	}
-	d.Unlock()
+func (d *dialer) dial(redial bool) error { _ = "STUB: not implemented"; return nil }
 
-	p, err := d.d.Dial()
-	if err == nil {
-		d.s.addPipe(p, d, nil)
-		return nil
-	}
+// We're no longer dialing, so let another reschedule happen, if
+// appropriate.   This is quite possibly paranoia.  We should only
+// be in this routine in the following circumstances:
+//
+// 1. Initial dialing (via Dial())
+// 2. After a previously created pipe fails and is closed due to error.
+// 3. After timing out from a failed connection attempt.
 
-	d.Lock()
-	defer d.Unlock()
+// Stop redialing, no further action.
 
-	// We're no longer dialing, so let another reschedule happen, if
-	// appropriate.   This is quite possibly paranoia.  We should only
-	// be in this routine in the following circumstances:
-	//
-	// 1. Initial dialing (via Dial())
-	// 2. After a previously created pipe fails and is closed due to error.
-	// 3. After timing out from a failed connection attempt.
+// Exponential backoff, and jitter.  Our backoff grows at
+// about 1.3x on average, so we don't penalize a failed
+// connection too badly.
 
-	if !redial {
-		return err
-	}
-	switch err {
-	case mangos.ErrClosed:
-		// Stop redialing, no further action.
-
-	default:
-		// Exponential backoff, and jitter.  Our backoff grows at
-		// about 1.3x on average, so we don't penalize a failed
-		// connection too badly.
-		minfact := float64(1.1)
-		maxfact := float64(1.5)
-		actfact := rand.Float64()*(maxfact-minfact) + minfact
-		rtime := d.reconnTime
-		if d.reconnMaxTime != 0 {
-			d.reconnTime = time.Duration(actfact * float64(d.reconnTime))
-			if d.reconnTime > d.reconnMaxTime {
-				d.reconnTime = d.reconnMaxTime
-			}
-		}
-		d.redialer = time.AfterFunc(rtime, d.redial)
-	}
-	return err
-}
-
-func (d *dialer) redial() {
-	_ = d.dial(true)
-}
+func (d *dialer) redial() { _ = "STUB: not implemented"; return }

@@ -23,8 +23,6 @@ import (
 	"net"
 	"sync"
 
-	"github.com/Microsoft/go-winio"
-
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
 )
@@ -45,47 +43,17 @@ type dialer struct {
 
 // Dial implements the PipeDialer Dial method.
 func (d *dialer) Dial() (transport.Pipe, error) {
-
-	conn, err := winio.DialPipe("\\\\.\\pipe\\"+d.path, nil)
-	if err != nil {
-		return nil, err
-	}
-	p := transport.NewConnPipeIPC(conn, d.proto)
-	d.lock.Lock()
-	mrs := d.recvMaxSize
-	d.lock.Unlock()
-	p.SetOption(mangos.OptionMaxRecvSize, mrs)
-	d.hs.Start(p)
-	return d.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
 // SetOption implements a stub PipeDialer SetOption method.
-func (d *dialer) SetOption(n string, v interface{}) error {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if val, ok := v.(int); ok {
-			d.recvMaxSize = val
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-
-	return mangos.ErrBadOption
-}
+func (d *dialer) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
 // GetOption implements a stub PipeDialer GetOption method.
 func (d *dialer) GetOption(n string) (interface{}, error) {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return d.recvMaxSize, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type listener struct {
@@ -103,171 +71,50 @@ type listener struct {
 }
 
 // Listen implements the PipeListener Listen method.
-func (l *listener) Listen() error {
+func (l *listener) Listen() error { _ = "STUB: not implemented"; return nil }
 
-	l.lock.Lock()
-	config := &winio.PipeConfig{
-		InputBufferSize:    l.inputBufferSize,
-		OutputBufferSize:   l.outputBufferSize,
-		SecurityDescriptor: l.securityDesc,
-		MessageMode:        false,
-	}
-	if l.closed {
-		l.lock.Unlock()
-		return mangos.ErrClosed
-	}
-	l.lock.Unlock()
+// Generally this will be ErrClosed
 
-	listener, err := winio.ListenPipe("\\\\.\\pipe\\"+l.path, config)
-	if err != nil {
-		return err
-	}
-	l.listener = listener
-	go func() {
-		for {
-			l.lock.Lock()
-			if l.closed {
-				l.lock.Unlock()
-				return
-			}
-			mrs := l.recvMaxSize
-			l.lock.Unlock()
-			conn, err := listener.Accept()
-			if err != nil {
-				// Generally this will be ErrClosed
-				continue
-			}
-			p := transport.NewConnPipeIPC(conn, l.proto)
-			p.SetOption(mangos.OptionMaxRecvSize, mrs)
-			l.hs.Start(p)
-		}
-	}()
-	return nil
-}
-
-func (l *listener) Address() string {
-	return "ipc://" + l.path
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
 // Accept implements the the PipeListener Accept method.
 func (l *listener) Accept() (mangos.TranPipe, error) {
-
-	if l.listener == nil {
-		return nil, mangos.ErrClosed
-	}
-	return l.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(mangos.TranPipe), nil
 }
 
 // Close implements the PipeListener Close method.
-func (l *listener) Close() error {
-	l.once.Do(func() {
-		l.lock.Lock()
-		l.closed = true
-		l.lock.Unlock()
-		if l.listener != nil {
-			_ = l.listener.Close()
-		}
-		l.hs.Close()
-	})
-	return nil
-}
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }
 
 // SetOption implements a stub PipeListener SetOption method.
 func (l *listener) SetOption(name string, val interface{}) error {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-
-	switch name {
-	case OptionInputBufferSize:
-		if b, ok := val.(int32); ok {
-			l.inputBufferSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case OptionOutputBufferSize:
-		if b, ok := val.(int32); ok {
-			l.outputBufferSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-
-	case OptionSecurityDescriptor:
-		if b, ok := val.(string); ok {
-			l.securityDesc = b
-			return nil
-		}
-		return mangos.ErrBadValue
-
-	case mangos.OptionMaxRecvSize:
-		if b, ok := val.(int); ok {
-			l.recvMaxSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	default:
-		return mangos.ErrBadOption
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetOption implements a stub PipeListener GetOption method.
 func (l *listener) GetOption(name string) (interface{}, error) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-	switch name {
-	case mangos.OptionMaxRecvSize:
-		return l.recvMaxSize, nil
-	case OptionInputBufferSize:
-		return l.inputBufferSize, nil
-	case OptionOutputBufferSize:
-		return l.outputBufferSize, nil
-	case OptionSecurityDescriptor:
-		return l.securityDesc, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type ipcTran int
 
 // Scheme implements the Transport Scheme method.
 func (ipcTran) Scheme() string {
-	return "ipc"
+	_ = "STUB: not implemented"
+
+	// NewDialer implements the Transport NewDialer method.
+	return ""
 }
 
-// NewDialer implements the Transport NewDialer method.
 func (t ipcTran) NewDialer(address string, sock mangos.Socket) (mangos.TranDialer, error) {
-	var err error
-
-	if address, err = transport.StripScheme(t, address); err != nil {
-		return nil, err
-	}
-
-	d := &dialer{
-		proto: sock.Info(),
-		path:  address,
-		hs:    transport.NewConnHandshaker(),
-	}
-
-	return d, nil
+	_ = "STUB: not implemented"
+	return *new(mangos.TranDialer), nil
 }
 
 // NewListener implements the Transport NewListener method.
 func (t ipcTran) NewListener(address string, sock mangos.Socket) (transport.Listener, error) {
-	var err error
-
-	if address, err = transport.StripScheme(t, address); err != nil {
-		return nil, err
-	}
-
-	l := &listener{
-		proto: sock.Info(),
-		path:  address,
-		hs:    transport.NewConnHandshaker(),
-	}
-
-	l.inputBufferSize = 4096
-	l.outputBufferSize = 4096
-	l.securityDesc = ""
-	l.recvMaxSize = 0
-
-	return l, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }

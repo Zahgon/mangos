@@ -17,11 +17,9 @@
 package tlstcp
 
 import (
-	"context"
 	"crypto/tls"
 	"net"
 	"sync"
-	"time"
 
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
@@ -45,87 +43,27 @@ type dialer struct {
 }
 
 func (d *dialer) Dial() (transport.Pipe, error) {
-
-	d.lock.Lock()
-	config := d.config
-	maxRecvSize := d.maxRecvSize
-	d.lock.Unlock()
-
-	conn, err := tls.DialWithDialer(d.d, "tcp", d.addr, config)
-	if err != nil {
-		return nil, err
-	}
-	p := transport.NewConnPipe(conn, d.proto)
-	p.SetOption(mangos.OptionMaxRecvSize, maxRecvSize)
-	p.SetOption(mangos.OptionTLSConnState, conn.ConnectionState())
-	d.hs.Start(p)
-	return d.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
-func (d *dialer) SetOption(n string, v interface{}) error {
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			d.maxRecvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionTLSConfig:
-		if b, ok := v.(*tls.Config); ok {
-			d.config = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAliveTime:
-		if b, ok := v.(time.Duration); ok {
-			d.d.KeepAlive = b
-			return nil
-		}
-		return mangos.ErrBadValue
+func (d *dialer) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
-	// The following options exist *only* for compatibility reasons.
-	// Remove them from new code.
+// The following options exist *only* for compatibility reasons.
+// Remove them from new code.
 
-	// We don't support disabling Nagle anymore.
-	case mangos.OptionNoDelay:
-		if _, ok := v.(bool); ok {
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAlive:
-		if b, ok := v.(bool); ok {
-			if b {
-				d.d.KeepAlive = 0 // Enable (default time)
-			} else {
-				d.d.KeepAlive = -1 // Disable
-			}
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-	return mangos.ErrBadOption
-}
+// We don't support disabling Nagle anymore.
+
+// Enable (default time)
+
+// Disable
 
 func (d *dialer) GetOption(n string) (interface{}, error) {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return d.maxRecvSize, nil
-	case mangos.OptionNoDelay:
-		return true, nil // Compatibility only, always true
-	case mangos.OptionTLSConfig:
-		return d.config, nil
-	case mangos.OptionKeepAlive:
-		if d.d.KeepAlive >= 0 {
-			return true, nil
-		}
-		return false, nil
-	case mangos.OptionKeepAliveTime:
-		return d.d.KeepAlive, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Compatibility only, always true
 
 type listener struct {
 	addr        string
@@ -141,189 +79,39 @@ type listener struct {
 	lock        sync.Mutex
 }
 
-func (l *listener) Listen() error {
-	var err error
-	select {
-	case <-l.closeQ:
-		return mangos.ErrClosed
-	default:
-	}
-	l.lock.Lock()
-	config := l.config
-	if config == nil {
-		return mangos.ErrTLSNoConfig
-	}
-	if config.GetCertificate == nil && (config.Certificates == nil || len(config.Certificates) == 0) {
-		l.lock.Unlock()
-		return mangos.ErrTLSNoCert
-	}
+func (l *listener) Listen() error { _ = "STUB: not implemented"; return nil }
 
-	inner, err := l.lc.Listen(context.Background(), "tcp", l.addr)
-	if err != nil {
-		l.lock.Unlock()
-		return err
-	}
-	l.l = tls.NewListener(inner, config)
-	l.bound = l.l.Addr()
-	l.lock.Unlock()
-
-	go func() {
-		for {
-			conn, err := l.l.Accept()
-			if err != nil {
-				select {
-				case <-l.closeQ:
-					return
-				default:
-					time.Sleep(time.Millisecond)
-					continue
-				}
-			}
-
-			tc := conn.(*tls.Conn)
-			p := transport.NewConnPipe(conn, l.proto)
-			l.lock.Lock()
-			p.SetOption(mangos.OptionMaxRecvSize, l.maxRecvSize)
-			p.SetOption(mangos.OptionTLSConnState, tc.ConnectionState())
-			l.lock.Unlock()
-
-			l.hs.Start(p)
-		}
-	}()
-
-	return nil
-}
-
-func (l *listener) Address() string {
-	if b := l.bound; b != nil {
-		return "tls+tcp://" + b.String()
-	}
-	return "tls+tcp://" + l.addr
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
 func (l *listener) Accept() (transport.Pipe, error) {
-	if l.l == nil {
-		return nil, mangos.ErrClosed
-	}
-	return l.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
-func (l *listener) Close() error {
-	l.once.Do(func() {
-		if l.l != nil {
-			_ = l.l.Close()
-		}
-		l.hs.Close()
-		close(l.closeQ)
-	})
-	return nil
-}
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }
 
-func (l *listener) SetOption(n string, v interface{}) error {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			l.maxRecvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionTLSConfig:
-		if b, ok := v.(*tls.Config); ok {
-			l.config = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAliveTime:
-		if b, ok := v.(time.Duration); ok {
-			l.lc.KeepAlive = b
-			return nil
-		}
-		return mangos.ErrBadValue
+func (l *listener) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
-		// Legacy stuff follows
-	case mangos.OptionNoDelay:
-		if _, ok := v.(bool); ok {
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAlive:
-		if b, ok := v.(bool); ok {
-			if b {
-				l.lc.KeepAlive = 0
-			} else {
-				l.lc.KeepAlive = -1
-			}
-			return nil
-		}
-		return mangos.ErrBadValue
-
-	}
-	return mangos.ErrBadOption
-}
+// Legacy stuff follows
 
 func (l *listener) GetOption(n string) (interface{}, error) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return l.maxRecvSize, nil
-	case mangos.OptionTLSConfig:
-		return l.config, nil
-	case mangos.OptionKeepAliveTime:
-		return l.lc.KeepAlive, nil
-	case mangos.OptionNoDelay:
-		return true, nil
-	case mangos.OptionKeepAlive:
-		if l.lc.KeepAlive >= 0 {
-			return true, nil
-		}
-		return false, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type tlsTran int
 
-func (t tlsTran) Scheme() string {
-	return "tls+tcp"
-}
+func (t tlsTran) Scheme() string { _ = "STUB: not implemented"; return "" }
 
 func (t tlsTran) NewDialer(addr string, sock mangos.Socket) (transport.Dialer, error) {
-	var err error
-
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-
-	// check to ensure the provided addr resolves correctly.
-	if _, err = transport.ResolveTCPAddr(addr); err != nil {
-		return nil, err
-	}
-
-	d := &dialer{
-		proto: sock.Info(),
-		addr:  addr,
-		hs:    transport.NewConnHandshaker(),
-		d:     &net.Dialer{},
-	}
-	return d, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Dialer), nil
 }
+
+// check to ensure the provided addr resolves correctly.
 
 // NewListener implements the Transport NewListener method.
 func (t tlsTran) NewListener(addr string, sock mangos.Socket) (transport.Listener, error) {
-	l := &listener{
-		proto:  sock.Info(),
-		closeQ: make(chan struct{}),
-	}
-
-	var err error
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-	l.addr = addr
-	l.hs = transport.NewConnHandshaker()
-
-	return l, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }

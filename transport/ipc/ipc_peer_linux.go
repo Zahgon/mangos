@@ -19,21 +19,8 @@ package ipc
 
 import (
 	"net"
-	"syscall"
 
-	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
 )
 
-func getPeer(c *net.UnixConn, pipe transport.ConnPipe) {
-	if sc, err := c.SyscallConn(); err == nil {
-		sc.Control(func(fd uintptr) {
-			uc, err := syscall.GetsockoptUcred(int(fd), syscall.SOL_SOCKET, syscall.SO_PEERCRED)
-			if err == nil {
-				pipe.SetOption(mangos.OptionPeerPID, int(uc.Pid))
-				pipe.SetOption(mangos.OptionPeerUID, int(uc.Uid))
-				pipe.SetOption(mangos.OptionPeerGID, int(uc.Gid))
-			}
-		})
-	}
-}
+func getPeer(c *net.UnixConn, pipe transport.ConnPipe) { _ = "STUB: not implemented"; return }

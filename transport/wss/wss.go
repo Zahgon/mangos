@@ -19,7 +19,6 @@ package wss
 import (
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
-	"go.nanomsg.org/mangos/v3/transport/ws"
 )
 
 type wssTran int
@@ -31,14 +30,14 @@ func init() {
 	transport.RegisterTransport(Transport)
 }
 
-func (wssTran) Scheme() string {
-	return "wss"
-}
+func (wssTran) Scheme() string { _ = "STUB: not implemented"; return "" }
 
 func (w wssTran) NewDialer(addr string, sock mangos.Socket) (transport.Dialer, error) {
-	return ws.Transport.NewDialer(addr, sock)
+	_ = "STUB: not implemented"
+	return *new(transport.Dialer), nil
 }
 
 func (w wssTran) NewListener(addr string, sock mangos.Socket) (transport.Listener, error) {
-	return ws.Transport.NewListener(addr, sock)
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }

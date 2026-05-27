@@ -15,31 +15,9 @@
 package main
 
 import (
-	"fmt"
-
-	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol/sub"
-
 	// register ws transport
 	_ "go.nanomsg.org/mangos/v3/transport/ws"
 )
 
 // subClient implements the client for SUB.
-func subClient(port int) {
-	sock, err := sub.NewSocket()
-	if err != nil {
-		die("cannot make req socket: %v", err)
-	}
-	if err = sock.SetOption(mangos.OptionSubscribe, []byte{}); err != nil {
-		die("cannot set subscription: %v", err)
-	}
-	url := fmt.Sprintf("ws://127.0.0.1:%d/sub", port)
-	if err = sock.Dial(url); err != nil {
-		die("cannot dial req url: %v", err)
-	}
-	if m, err := sock.Recv(); err != nil {
-		die("Cannot recv sub: %v", err)
-	} else {
-		fmt.Printf("%s\n", string(m))
-	}
-}
+func subClient(port int) { _ = "STUB: not implemented"; return }

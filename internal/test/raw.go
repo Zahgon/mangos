@@ -18,48 +18,12 @@ import (
 	"testing"
 
 	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol"
 )
 
 // VerifyRaw verifies that the socket created is raw, and cannot be changed to cooked.
-func VerifyRaw(t *testing.T, f func() (mangos.Socket, error)) {
-	s, err := f()
-	MustSucceed(t, err)
-	val, err := s.GetOption(mangos.OptionRaw)
-	MustSucceed(t, err)
-	if b, ok := val.(bool); ok {
-		MustBeTrue(t, b)
-	} else {
-		t.Fatalf("Not a boolean")
-	}
+func VerifyRaw(t *testing.T, f func() (mangos.Socket, error)) { _ = "STUB: not implemented"; return }
 
-	err = s.SetOption(mangos.OptionRaw, false)
-	MustFail(t, err)
-	err = s.SetOption(mangos.OptionRaw, 1)
-	MustFail(t, err)
-
-	// Raw Sockets also don't support contexts.
-	_, err = s.OpenContext()
-	MustFail(t, err)
-	MustBeTrue(t, err == protocol.ErrProtoOp)
-	MustSucceed(t, s.Close())
-}
+// Raw Sockets also don't support contexts.
 
 // VerifyCooked verifies that the socket created is cooked, and cannot be changed to raw.
-func VerifyCooked(t *testing.T, f func() (mangos.Socket, error)) {
-	s, err := f()
-	MustSucceed(t, err)
-	val, err := s.GetOption(mangos.OptionRaw)
-	MustSucceed(t, err)
-	if b, ok := val.(bool); ok {
-		MustBeFalse(t, b)
-	} else {
-		t.Fatalf("Not a boolean")
-	}
-
-	err = s.SetOption(mangos.OptionRaw, true)
-	MustFail(t, err)
-	err = s.SetOption(mangos.OptionRaw, 0)
-	MustFail(t, err)
-	MustSucceed(t, s.Close())
-}
+func VerifyCooked(t *testing.T, f func() (mangos.Socket, error)) { _ = "STUB: not implemented"; return }

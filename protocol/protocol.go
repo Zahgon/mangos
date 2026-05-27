@@ -20,7 +20,6 @@ package protocol
 import (
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/errors"
-	"go.nanomsg.org/mangos/v3/internal/core"
 )
 
 // Protocol numbers
@@ -90,6 +89,4 @@ const (
 )
 
 // MakeSocket creates a Socket on top of a Protocol.
-func MakeSocket(proto Protocol) Socket {
-	return core.MakeSocket(proto)
-}
+func MakeSocket(proto Protocol) Socket { _ = "STUB: not implemented"; return *new(Socket) }

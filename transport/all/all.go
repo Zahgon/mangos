@@ -31,5 +31,7 @@ import (
 
 // AddTransports adds all known transports to the given socket.
 func AddTransports(sock mangos.Socket) {
+	_ = "STUB: not implemented"
 	// This does nothing because we have a new registration mechanism.
+	return
 }

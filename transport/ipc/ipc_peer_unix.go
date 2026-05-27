@@ -20,9 +20,9 @@
 package ipc
 
 import (
-	"go.nanomsg.org/mangos/v3/transport"
 	"net"
+
+	"go.nanomsg.org/mangos/v3/transport"
 )
 
-func getPeer(c *net.UnixConn, pipe transport.ConnPipe) {
-}
+func getPeer(c *net.UnixConn, pipe transport.ConnPipe) { _ = "STUB: not implemented"; return }

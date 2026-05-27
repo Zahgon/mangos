@@ -15,12 +15,8 @@
 package transport
 
 import (
-	"encoding/binary"
-	"io"
 	"net"
 	"sync"
-
-	"go.nanomsg.org/mangos/v3"
 )
 
 // conn implements the Pipe interface on top of net.Conn.  The
@@ -44,80 +40,25 @@ type connipc struct {
 
 // Recv implements the TranPipe Recv method.  The message received is expected
 // as a 64-bit size (network byte order) followed by the message itself.
-func (p *conn) Recv() (*Message, error) {
+func (p *conn) Recv() (*Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	var sz int64
-	var err error
-	var msg *Message
-
-	if err = binary.Read(p.c, binary.BigEndian, &sz); err != nil {
-		return nil, err
-	}
-
-	// Limit messages to the maximum receive value, if not
-	// unlimited.  This avoids a potential denial of service.
-	if sz < 0 || (p.maxrx > 0 && sz > int64(p.maxrx)) {
-		return nil, mangos.ErrTooLong
-	}
-	msg = mangos.NewMessage(int(sz))
-	msg.Body = msg.Body[0:sz]
-	if _, err = io.ReadFull(p.c, msg.Body); err != nil {
-		msg.Free()
-		return nil, err
-	}
-	return msg, nil
-}
+// Limit messages to the maximum receive value, if not
+// unlimited.  This avoids a potential denial of service.
 
 // Send implements the Pipe Send method.  The message is sent as a 64-bit
 // size (network byte order) followed by the message itself.
-func (p *conn) Send(msg *Message) error {
-	var buff = net.Buffers{}
+func (p *conn) Send(msg *Message) error { _ = "STUB: not implemented"; return nil }
 
-	// Serialize the length header
-	l := uint64(len(msg.Header) + len(msg.Body))
-	lbyte := make([]byte, 8)
-	binary.BigEndian.PutUint64(lbyte, l)
+// Serialize the length header
 
-	// Attach the length header along with the actual header and body
-	buff = append(buff, lbyte, msg.Header, msg.Body)
-
-	if _, err := buff.WriteTo(p.c); err != nil {
-		return err
-	}
-
-	msg.Free()
-	return nil
-}
+// Attach the length header along with the actual header and body
 
 // Close implements the Pipe Close method.
-func (p *conn) Close() error {
-	p.Lock()
-	defer p.Unlock()
-	if p.open {
-		p.open = false
-		return p.c.Close()
-	}
-	return nil
-}
+func (p *conn) Close() error { _ = "STUB: not implemented"; return nil }
 
-func (p *conn) GetOption(n string) (interface{}, error) {
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return p.maxrx, nil
-	}
-	if v, ok := p.options[n]; ok {
-		return v, nil
-	}
-	return nil, mangos.ErrBadProperty
-}
+func (p *conn) GetOption(n string) (interface{}, error) { _ = "STUB: not implemented"; return nil, nil }
 
-func (p *conn) SetOption(n string, v interface{}) {
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		p.maxrx = v.(int)
-	}
-	p.options[n] = v
-}
+func (p *conn) SetOption(n string, v interface{}) { _ = "STUB: not implemented"; return }
 
 // ConnPipe is used for stream oriented transports.  It is a superset of
 // Pipe, but adds methods specific for transports.
@@ -138,17 +79,8 @@ type ConnPipe interface {
 // the implementation needn't bother concerning itself with passing actual
 // SP messages once the lower layer connection is established.
 func NewConnPipe(c net.Conn, proto ProtocolInfo) ConnPipe {
-	p := &conn{
-		c:       c,
-		proto:   proto,
-		options: make(map[string]interface{}),
-	}
-
-	p.options[mangos.OptionMaxRecvSize] = 0
-	p.options[mangos.OptionLocalAddr] = c.LocalAddr()
-	p.options[mangos.OptionRemoteAddr] = c.RemoteAddr()
-
-	return p
+	_ = "STUB: not implemented"
+	return *new(ConnPipe)
 }
 
 // connHeader is exchanged during the initial handshake.
@@ -165,35 +97,11 @@ type connHeader struct {
 // send the header, then both sides must wait for the peer's header.
 // As a side effect, the peer's protocol number is stored in the conn.
 // Also, various properties are initialized.
-func (p *conn) handshake() error {
-	var err error
+func (p *conn) handshake() error { _ = "STUB: not implemented"; return nil }
 
-	h := connHeader{S: 'S', P: 'P', Proto: p.proto.Self}
-	if err = binary.Write(p.c, binary.BigEndian, &h); err != nil {
-		return err
-	}
-	if err = binary.Read(p.c, binary.BigEndian, &h); err != nil {
-		_ = p.c.Close()
-		return err
-	}
-	if h.Zero != 0 || h.S != 'S' || h.P != 'P' || h.Reserved != 0 {
-		_ = p.c.Close()
-		return mangos.ErrBadHeader
-	}
-	// The only version number we support at present is "0", at offset 3.
-	if h.Version != 0 {
-		_ = p.c.Close()
-		return mangos.ErrBadVersion
-	}
+// The only version number we support at present is "0", at offset 3.
 
-	// The protocol number lives as 16-bits (big-endian) at offset 4.
-	if h.Proto != p.proto.Peer {
-		_ = p.c.Close()
-		return mangos.ErrBadProto
-	}
-	p.open = true
-	return nil
-}
+// The protocol number lives as 16-bits (big-endian) at offset 4.
 
 type connHandshakerPipe interface {
 	handshake() error
@@ -215,70 +123,16 @@ type connHandshaker struct {
 
 // NewConnHandshaker returns a Handshaker that works with
 // Pipes created via NewConnPipe or NewConnPipeIPC.
-func NewConnHandshaker() Handshaker {
-	h := &connHandshaker{
-		workq:  make(map[connHandshakerPipe]bool),
-		closed: false,
-	}
-	h.cv = sync.NewCond(h)
-	return h
-}
+func NewConnHandshaker() Handshaker { _ = "STUB: not implemented"; return *new(Handshaker) }
 
-func (h *connHandshaker) Wait() (Pipe, error) {
-	h.Lock()
-	defer h.Unlock()
-	for len(h.doneq) == 0 && !h.closed {
-		h.cv.Wait()
-	}
-	if h.closed {
-		return nil, mangos.ErrClosed
-	}
-	item := h.doneq[0]
-	h.doneq = h.doneq[1:]
-	return item.c, item.e
-}
+func (h *connHandshaker) Wait() (Pipe, error) { _ = "STUB: not implemented"; return *new(Pipe), nil }
 
 func (h *connHandshaker) Start(p Pipe) {
+	_ = "STUB: not implemented"
 	// If the following type assertion fails, then its a software bug.
-	conn := p.(connHandshakerPipe)
-	h.Lock()
-	h.workq[conn] = true
-	h.Unlock()
-	go h.worker(conn)
+	return
 }
 
-func (h *connHandshaker) Close() {
-	h.Lock()
-	h.closed = true
-	h.cv.Broadcast()
-	for conn := range h.workq {
-		_ = conn.Close()
-	}
-	for len(h.doneq) != 0 {
-		item := h.doneq[0]
-		h.doneq = h.doneq[1:]
-		if item.c != nil {
-			_ = item.c.Close()
-		}
-	}
-	h.Unlock()
-}
+func (h *connHandshaker) Close() { _ = "STUB: not implemented"; return }
 
-func (h *connHandshaker) worker(conn connHandshakerPipe) {
-	item := &connHandshakerItem{c: conn}
-	item.e = conn.handshake()
-	h.Lock()
-	defer h.Unlock()
-
-	delete(h.workq, conn)
-
-	if item.e != nil {
-		_ = item.c.Close()
-		item.c = nil
-	} else if h.closed {
-		item.e = mangos.ErrClosed
-		_ = item.c.Close()
-	}
-	h.doneq = append(h.doneq, item)
-	h.cv.Broadcast()
-}
+func (h *connHandshaker) worker(conn connHandshakerPipe) { _ = "STUB: not implemented"; return }

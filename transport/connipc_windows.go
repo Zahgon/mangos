@@ -17,62 +17,17 @@
 
 package transport
 
-import (
-	"encoding/binary"
-	"io"
+func (p *connipc) Send(msg *Message) error { _ = "STUB: not implemented"; return nil }
 
-	"go.nanomsg.org/mangos/v3"
-)
+// On Windows, we have to put everything into a contiguous buffer.
+// This is to workaround bugs in legacy libnanomsg.  Eventually we
+// might do away with this logic, but only when legacy libnanomsg
+// has been fixed.  This puts some pressure on the gc too, which
+// makes me pretty sad.
 
-func (p *connipc) Send(msg *Message) error {
+// send length header
 
-	l := uint64(len(msg.Header) + len(msg.Body))
-	var err error
+func (p *connipc) Recv() (*Message, error) { _ = "STUB: not implemented"; return nil, nil }
 
-	// On Windows, we have to put everything into a contiguous buffer.
-	// This is to workaround bugs in legacy libnanomsg.  Eventually we
-	// might do away with this logic, but only when legacy libnanomsg
-	// has been fixed.  This puts some pressure on the gc too, which
-	// makes me pretty sad.
-
-	// send length header
-	buf := make([]byte, 9, 9+l)
-	buf[0] = 1
-	binary.BigEndian.PutUint64(buf[1:], l)
-	buf = append(buf, msg.Header...)
-	buf = append(buf, msg.Body...)
-
-	if _, err = p.c.Write(buf); err != nil {
-		return err
-	}
-	msg.Free()
-	return nil
-}
-
-func (p *connipc) Recv() (*Message, error) {
-
-	var sz int64
-	var err error
-	var msg *Message
-	var one [1]byte
-
-	if _, err = p.c.Read(one[:]); err != nil {
-		return nil, err
-	}
-	if err = binary.Read(p.c, binary.BigEndian, &sz); err != nil {
-		return nil, err
-	}
-
-	// Limit messages to the maximum receive value, if not
-	// unlimited.  This avoids a potential denial of service.
-	if sz < 0 || (p.maxrx > 0 && sz > int64(p.maxrx)) {
-		return nil, mangos.ErrTooLong
-	}
-	msg = mangos.NewMessage(int(sz))
-	msg.Body = msg.Body[0:sz]
-	if _, err = io.ReadFull(p.c, msg.Body); err != nil {
-		msg.Free()
-		return nil, err
-	}
-	return msg, nil
-}
+// Limit messages to the maximum receive value, if not
+// unlimited.  This avoids a potential denial of service.

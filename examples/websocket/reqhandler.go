@@ -15,48 +15,20 @@
 package main
 
 import (
-	"fmt"
 	"net/http"
-	"time"
 
 	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol/rep"
-
 	// register ws transport
-	"go.nanomsg.org/mangos/v3/transport/ws"
 )
 
 // reqHandler just spins on the socket and reads messages.  It replies
 // with "REPLY <time>".  Not very interesting...
 
 func reqHandler(sock mangos.Socket) {
-	count := 0
-	for {
-		// don't care about the content of received message
-		_, e := sock.Recv()
-		if e != nil {
-			die("Cannot get request: %v", e)
-		}
-		reply := fmt.Sprintf("REPLY #%d %s", count, time.Now().String())
-		if e := sock.Send([]byte(reply)); e != nil {
-			die("Cannot send reply: %v", e)
-		}
-		count++
-	}
+	_ = "STUB: not implemented"
+
+	// don't care about the content of received message
+	return
 }
 
-func addReqHandler(mux *http.ServeMux, port int) {
-	sock, _ := rep.NewSocket()
-
-	url := fmt.Sprintf("ws://127.0.0.1:%d/req", port)
-
-	if l, e := sock.NewListener(url, nil); e != nil {
-		die("bad listener: %v", e)
-	} else if h, e := l.GetOption(ws.OptionWebSocketHandler); e != nil {
-		die("bad handler: %v", e)
-	} else {
-		mux.Handle("/req", h.(http.Handler))
-		l.Listen()
-	}
-	go reqHandler(sock)
-}
+func addReqHandler(mux *http.ServeMux, port int) { _ = "STUB: not implemented"; return }

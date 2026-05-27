@@ -30,55 +30,15 @@ package mangos
 // Both sockets should be RAW; use of a "cooked" socket will result in
 // ErrNotRaw.
 func Device(s1 Socket, s2 Socket) error {
+	_ = "STUB: not implemented"
 	// Is one of the sockets nil?
-	if s1 == nil {
-		s1 = s2
-	}
-	if s2 == nil {
-		s2 = s1
-	}
-	// At least one must be non-nil
-	if s1 == nil || s2 == nil {
-		return ErrClosed
-	}
-
-	info1 := s1.Info()
-	info2 := s2.Info()
-	if (info1.Self != info2.Peer) || (info2.Self != info1.Peer) {
-		return ErrBadProto
-	}
-
-	if val, err := s1.GetOption(OptionRaw); err != nil {
-		return err
-	} else if raw, ok := val.(bool); !ok || !raw {
-		return ErrNotRaw
-	}
-	if val, err := s2.GetOption(OptionRaw); err != nil {
-		return err
-	} else if raw, ok := val.(bool); !ok || !raw {
-		return ErrNotRaw
-	}
-
-	go forwarder(s1, s2)
-	if s2 != s1 {
-		go forwarder(s2, s1)
-	}
 	return nil
 }
 
+// At least one must be non-nil
+
 // Forwarder takes messages from one socket, and sends them to the other.
 // The sockets must be of compatible types, and must be in Raw mode.
-func forwarder(fromSock Socket, toSock Socket) {
-	for {
-		m, err := fromSock.RecvMsg()
-		if err != nil {
-			// Probably closed socket, nothing else we can do.
-			return
-		}
+func forwarder(fromSock Socket, toSock Socket) { _ = "STUB: not implemented"; return }
 
-		err = toSock.SendMsg(m)
-		if err != nil {
-			return
-		}
-	}
-}
+// Probably closed socket, nothing else we can do.

@@ -20,18 +20,17 @@
 //
 // To use:
 //
-//   $ go build .
-//   $ url=tcp://127.0.0.1:40899
-//   $
-//   $ ./context server $url & server=$! && sleep 1
-//   $ ./context client $url "John"
-//   $ ./context client $url "Bill"
-//   $ ./context client $url "Mary"
-//   $ ./context client $url "Susan"
-//   $ ./context client $url "Mark"
+//	$ go build .
+//	$ url=tcp://127.0.0.1:40899
+//	$
+//	$ ./context server $url & server=$! && sleep 1
+//	$ ./context client $url "John"
+//	$ ./context client $url "Bill"
+//	$ ./context client $url "Mary"
+//	$ ./context client $url "Susan"
+//	$ ./context client $url "Mark"
 //
-//   $ kill $server
-//
+//	$ kill $server
 package main
 
 import (
@@ -40,111 +39,38 @@ import (
 	"os"
 	"time"
 
-	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol/rep"
-	"go.nanomsg.org/mangos/v3/protocol/req"
-
 	// register transports
 	_ "go.nanomsg.org/mangos/v3/transport/all"
 )
 
-func die(format string, v ...interface{}) {
-	fmt.Fprintln(os.Stderr, fmt.Sprintf(format, v...))
-	os.Exit(1)
-}
+func die(format string, v ...interface{}) { _ = "STUB: not implemented"; return }
 
-/**
+/*
+*
 This function will act as the server. It will create a single REP socket and a pool of worker go routines that will
 simultaneously service requests from many clients. This means that two clients can both send a request to the
 server and the server can deal with both of them concurrently. The server does not need to
 respond in the same order the requests come in. Each worker responds on it's own context.
 */
-func server(url string) {
-	var sock mangos.Socket
-	var err error
-	const numWorkers = 3
+func server(url string) { _ = "STUB: not implemented"; return }
 
-	if sock, err = rep.NewSocket(); err != nil {
-		die("can't get new rep socket: %s", err)
-	}
-	if err = sock.Listen(url); err != nil {
-		die("can't listen on rep socket: %s", err.Error())
-	}
+// Create a worker go routine that will create it's own context on the REP socket.
+// This context will receive a request that occurs on the socket from one of the clients.
+// This worker can then reply on the context, which will ensure
+// that the client of this particular request will get the response.
 
-	// Create a worker go routine that will create it's own context on the REP socket.
-	// This context will receive a request that occurs on the socket from one of the clients.
-	// This worker can then reply on the context, which will ensure
-	// that the client of this particular request will get the response.
-	var worker = func(id int) {
-		const maxSleepSec = 1
-		var ctx mangos.Context
-		var err error
-		var sleepTimeSec int
-		var response string
-		var msg []byte
+// Loop endlessly so workers do not die.
 
-		ctx, err = sock.OpenContext()
-		for { // Loop endlessly so workers do not die.
-			if err != nil {
-				die("can't create context on rep socket: %s", err)
-			}
-			msg, err = ctx.Recv()
-			if err != nil {
-				die("can't receive from context: %s", err)
-			}
-			fmt.Printf("Worker %d: Received request '%s'\n", id, string(msg))
+// Sleep for a random amount of time to simulate "work"
 
-			// Sleep for a random amount of time to simulate "work"
-			sleepTimeSec = int(maxSleepSec * rand.Float64() * float64(time.Second))
-			fmt.Printf("Worker %d: Sleeping for %v\n", id, time.Duration(sleepTimeSec))
-			time.Sleep(time.Duration(sleepTimeSec))
+// Create several workers that are ready to handle incoming requests.
 
-			response = "Hello, " + string(msg)
-			fmt.Printf("Worker %d: Sending response '%s'\n", id, response)
-			err = ctx.Send([]byte(response))
-			if err != nil {
-				die("can't send reply: %s", err.Error())
-			}
-		}
-	}
-
-	// Create several workers that are ready to handle incoming requests.
-	for ii := 0; ii < numWorkers; ii++ {
-		go worker(ii)
-	}
-
-	for {
-		// Sleep so the process does not exit
-		time.Sleep(100 * time.Second)
-	}
-
-}
+// Sleep so the process does not exit
 
 // Create a client that will connect to the REP server and send a message string. Await the response and then quit.
-func client(url, msg string) {
-	var sock mangos.Socket
-	var err error
-	var response []byte
+func client(url, msg string) { _ = "STUB: not implemented"; return }
 
-	// Generate a random ID for the client so we can track them.
-	var id = rand.Intn(9999)
-
-	if sock, err = req.NewSocket(); err != nil {
-		die("can't get new req socket: %s", err.Error())
-	}
-	if err = sock.Dial(url); err != nil {
-		die("can't dial on req socket: %s", err.Error())
-	}
-	fmt.Printf("Client %d: Sending message '%s'\n", id, msg)
-	if err = sock.Send([]byte(msg)); err != nil {
-		die("can't send message on push socket: %s", err.Error())
-	}
-	if response, err = sock.Recv(); err != nil {
-		die("can't receive date: %s", err.Error())
-	}
-	fmt.Printf("Client %d: Received response '%s'\n", id, string(response))
-	sock.Close()
-}
+// Generate a random ID for the client so we can track them.
 
 func main() {
 	rand.Seed(time.Now().UnixNano())

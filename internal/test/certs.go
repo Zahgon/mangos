@@ -16,11 +16,9 @@ package test
 
 import (
 	"crypto/ed25519"
-	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"encoding/pem"
 	"math/big"
 	"net"
 	"sync"
@@ -44,87 +42,21 @@ type Keys struct {
 	Client KeyPair // Client key pair
 }
 
-func (k *KeyPair) CertPEM() []byte {
-	return pem.EncodeToMemory(&pem.Block{
-		Type:    "CERTIFICATE",
-		Headers: nil,
-		Bytes:   k.certDER,
-	})
-}
+func (k *KeyPair) CertPEM() []byte { _ = "STUB: not implemented"; return nil }
 
-func (k *KeyPair) KeyPEM() []byte {
+func (k *KeyPair) KeyPEM() []byte { _ = "STUB: not implemented"; return nil }
 
-	b, err := x509.MarshalPKCS8PrivateKey(k.prvKey)
-	if err != nil {
-		return nil
-	}
+func (k *KeyPair) PubKeyPEM() []byte { _ = "STUB: not implemented"; return nil }
 
-	return pem.EncodeToMemory(&pem.Block{
-		Type:  "PRIVATE KEY",
-		Bytes: b,
-	})
-}
-
-func (k *KeyPair) PubKeyPEM() []byte {
-	b, err := x509.MarshalPKIXPublicKey(k.pubKey)
-	if err != nil {
-		return nil
-	}
-
-	return pem.EncodeToMemory(&pem.Block{
-		Type:  "PUBLIC KEY",
-		Bytes: b,
-	})
-}
-
-func (k *KeyPair) genKey() (err error) {
-	if k.pubKey, k.prvKey, err = ed25519.GenerateKey(rand.Reader); err != nil {
-		return
-	}
-	return
-}
+func (k *KeyPair) genKey() (err error) { _ = "STUB: not implemented"; return nil }
 
 func (k *KeyPair) genCert(tmpl *x509.Certificate, parent *KeyPair) (err error) {
-	k.cert = tmpl // for self-signed, we pass ourselves as parent, this makes it work
-	k.certDER, err = x509.CreateCertificate(rand.Reader, tmpl, parent.cert, k.pubKey, parent.prvKey)
-	if err != nil {
-		return
-	}
-	if k.cert, err = x509.ParseCertificate(k.certDER); err != nil {
-		return
-	}
-	k.pair = tls.Certificate{
-		Certificate: [][]byte{k.certDER},
-		PrivateKey:  k.prvKey,
-		Leaf:        k.cert,
-	}
-	return
+	_ = "STUB: not implemented"
+	// for self-signed, we pass ourselves as parent, this makes it work
+	return nil
 }
 
-func newKeys() (k *Keys, err error) {
-	k = &Keys{}
-	if err = k.Root.genKey(); err != nil {
-		return nil, err
-	}
-	if err = k.Server.genKey(); err != nil {
-		return nil, err
-	}
-	if err = k.Client.genKey(); err != nil {
-		return nil, err
-	}
-
-	if err = k.Root.genCert(rootTmpl, &k.Root); err != nil {
-		return nil, err
-	}
-	if err = k.Server.genCert(serverTmpl, &k.Root); err != nil {
-		return nil, err
-	}
-	if err = k.Client.genCert(clientTmpl, &k.Root); err != nil {
-		return nil, err
-	}
-
-	return k, nil
-}
+func newKeys() (k *Keys, err error) { _ = "STUB: not implemented"; return nil, nil }
 
 var rootTmpl = &x509.Certificate{
 	SerialNumber: big.NewInt(1),
@@ -196,27 +128,16 @@ var clientTmpl = &x509.Certificate{
 // NewTLSConfig creates a suitable TLS configuration, using
 // either a Server or Client.
 func NewTLSConfig() (*tls.Config, *tls.Config, *Keys, error) {
-	srvCfg := &tls.Config{}
-	cliCfg := &tls.Config{}
-
-	keys, err := newKeys()
-	if err != nil {
-		return nil, nil, nil, err
-	}
-
-	// Server side config.
-	srvCfg.Certificates = append(srvCfg.Certificates, keys.Server.pair)
-
-	// Client side config.
-	cliCfg.Certificates = append(cliCfg.Certificates, keys.Client.pair)
-
-	// Now configure the things the Client needs to know -- the self-signed
-	// Root CA, and also the Server's identity.
-	cliCfg.ServerName = "127.0.0.1"
-	cliCfg.RootCAs = x509.NewCertPool()
-	cliCfg.RootCAs.AddCert(keys.Root.cert)
-	return srvCfg, cliCfg, keys, nil
+	_ = "STUB: not implemented"
+	return nil, nil, nil, nil
 }
+
+// Server side config.
+
+// Client side config.
+
+// Now configure the things the Client needs to know -- the self-signed
+// Root CA, and also the Server's identity.
 
 var lock sync.Mutex
 var clientConfig *tls.Config
@@ -225,31 +146,11 @@ var keys *Keys
 
 // GetTLSConfig is like NewTLSConfig, but it caches to avoid regenerating
 // key material pointlessly.
-func GetTLSConfig(t *testing.T, server bool) *tls.Config {
-	var err error
-	lock.Lock()
-	defer lock.Unlock()
-
-	if serverConfig == nil || clientConfig == nil || keys == nil {
-		serverConfig, clientConfig, keys, err = NewTLSConfig()
-		MustSucceed(t, err)
-	}
-	if server {
-		return serverConfig
-	}
-	return clientConfig
-}
+func GetTLSConfig(t *testing.T, server bool) *tls.Config { _ = "STUB: not implemented"; return nil }
 
 // GetTLSConfigKeys is like NewTLSConfig, but it caches to avoid regenerating
 // key material pointlessly.  It also returns the Keys.
 func GetTLSConfigKeys(t *testing.T) (*tls.Config, *tls.Config, *Keys) {
-	var err error
-	lock.Lock()
-	defer lock.Unlock()
-
-	if serverConfig == nil || clientConfig == nil || keys == nil {
-		serverConfig, clientConfig, keys, err = NewTLSConfig()
-		MustSucceed(t, err)
-	}
-	return serverConfig, clientConfig, keys
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }

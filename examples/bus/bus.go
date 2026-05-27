@@ -16,74 +16,34 @@
 //
 // To use:
 //
-//   $ go build .
-//   $ url0=tcp://127.0.0.1:40890
-//   $ url1=tcp://127.0.0.1:40891
-//   $ url2=tcp://127.0.0.1:40892
-//   $ url3=tcp://127.0.0.1:40893
-//   $ ./bus node0 $url0 $url1 $url2 & node0=$!
-//   $ ./bus node1 $url1 $url2 $url3 & node1=$!
-//   $ ./bus node2 $url2 $url3 & node2=$!
-//   $ ./bus node3 $url3 $url0 & node3=$!
-//   $ sleep 5
-//   $ kill $node0 $node1 $node2 $node3
-//
+//	$ go build .
+//	$ url0=tcp://127.0.0.1:40890
+//	$ url1=tcp://127.0.0.1:40891
+//	$ url2=tcp://127.0.0.1:40892
+//	$ url3=tcp://127.0.0.1:40893
+//	$ ./bus node0 $url0 $url1 $url2 & node0=$!
+//	$ ./bus node1 $url1 $url2 $url3 & node1=$!
+//	$ ./bus node2 $url2 $url3 & node2=$!
+//	$ ./bus node3 $url3 $url0 & node3=$!
+//	$ sleep 5
+//	$ kill $node0 $node1 $node2 $node3
 package main
 
 import (
 	"fmt"
 	"os"
-	"time"
-
-	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol/bus"
 
 	// register transports
 	_ "go.nanomsg.org/mangos/v3/transport/all"
 )
 
-func die(format string, v ...interface{}) {
-	fmt.Fprintln(os.Stderr, fmt.Sprintf(format, v...))
-	os.Exit(1)
-}
+func die(format string, v ...interface{}) { _ = "STUB: not implemented"; return }
 
-func node(args []string) {
-	var sock mangos.Socket
-	var err error
-	var msg []byte
-	var x int
+func node(args []string) { _ = "STUB: not implemented"; return }
 
-	if sock, err = bus.NewSocket(); err != nil {
-		die("bus.NewSocket: %s", err)
-	}
-	if err = sock.Listen(args[2]); err != nil {
-		die("sock.Listen: %s", err.Error())
-	}
+// wait for everyone to start listening
 
-	// wait for everyone to start listening
-	time.Sleep(time.Second)
-	for x = 3; x < len(args); x++ {
-		if err = sock.Dial(args[x]); err != nil {
-			die("socket.Dial: %s", err.Error())
-		}
-	}
-
-	// wait for everyone to join
-	time.Sleep(time.Second)
-
-	fmt.Printf("%s: SENDING '%s' ONTO BUS\n", args[1], args[1])
-	if err = sock.Send([]byte(args[1])); err != nil {
-		die("sock.Send: %s", err.Error())
-	}
-	for {
-		if msg, err = sock.Recv(); err != nil {
-			die("sock.Recv: %s", err.Error())
-		}
-		fmt.Printf("%s: RECEIVED \"%s\" FROM BUS\n", args[1],
-			string(msg))
-
-	}
-}
+// wait for everyone to join
 
 func main() {
 	if len(os.Args) > 3 {

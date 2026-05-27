@@ -15,10 +15,6 @@
 package test
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"sync/atomic"
 	"time"
 )
 
@@ -29,38 +25,23 @@ func init() {
 }
 
 // NextPort returns the next port, incrementing by one.
-func NextPort() uint32 {
-	return atomic.AddUint32(&currPort, 1)
-}
+func NextPort() uint32 { _ = "STUB: not implemented"; return 0 }
 
 // AddrTestIPC returns a test IPC address.  It will be in the temporary
 // directory.
-func AddrTestIPC() string {
-	temp := filepath.ToSlash(os.TempDir())
-	return fmt.Sprintf("ipc://%s/mangostest%d", temp, NextPort())
-}
+func AddrTestIPC() string { _ = "STUB: not implemented"; return "" }
 
 // AddrTestWSS returns a websocket over TLS address.
-func AddrTestWSS() string {
-	return (fmt.Sprintf("wss://127.0.0.1:%d/", NextPort()))
-}
+func AddrTestWSS() string { _ = "STUB: not implemented"; return "" }
 
 // AddrTestWS returns a websocket address.
-func AddrTestWS() string {
-	return (fmt.Sprintf("ws://127.0.0.1:%d/", NextPort()))
-}
+func AddrTestWS() string { _ = "STUB: not implemented"; return "" }
 
 // AddrTestTCP returns a TCP address.
-func AddrTestTCP() string {
-	return (fmt.Sprintf("tcp://127.0.0.1:%d", NextPort()))
-}
+func AddrTestTCP() string { _ = "STUB: not implemented"; return "" }
 
 // AddrTestTLS returns a TLS over TCP address.
-func AddrTestTLS() string {
-	return (fmt.Sprintf("tls+tcp://127.0.0.1:%d", NextPort()))
-}
+func AddrTestTLS() string { _ = "STUB: not implemented"; return "" }
 
 // AddrTestInp returns an inproc address.
-func AddrTestInp() string {
-	return (fmt.Sprintf("inproc://test_%d", NextPort()))
-}
+func AddrTestInp() string { _ = "STUB: not implemented"; return "" }

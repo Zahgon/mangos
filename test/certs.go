@@ -16,7 +16,6 @@ package test
 
 import (
 	"crypto/ed25519"
-	"crypto/rand"
 	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
@@ -40,57 +39,15 @@ type keys struct {
 	client key
 }
 
-func (k *key) genKey() (err error) {
-	if k.pubKey, k.prvKey, err = ed25519.GenerateKey(rand.Reader); err != nil {
-		return
-	}
-	return
-}
+func (k *key) genKey() (err error) { _ = "STUB: not implemented"; return nil }
 
 func (k *key) genCert(tmpl *x509.Certificate, parent *key) (err error) {
-	k.cert = tmpl // for self-signed, we pass ourselves as parent, this makes it work
-	k.certDER, err = x509.CreateCertificate(rand.Reader, tmpl, parent.cert, parent.pubKey, parent.prvKey)
-	if err != nil {
-		return
-	}
-	if k.cert, err = x509.ParseCertificate(k.certDER); err != nil {
-		return
-	}
-
-	k.pair = tls.Certificate{
-		Certificate: [][]byte{k.certDER},
-		PrivateKey:  parent.prvKey,
-		Leaf:        k.cert,
-	}
-	if err != nil {
-		return
-	}
-	return
+	_ = "STUB: not implemented"
+	// for self-signed, we pass ourselves as parent, this makes it work
+	return nil
 }
 
-func newKeys() (k *keys, err error) {
-	k = &keys{}
-	if err = k.root.genKey(); err != nil {
-		return nil, err
-	}
-	if err = k.server.genKey(); err != nil {
-		return nil, err
-	}
-	if err = k.client.genKey(); err != nil {
-		return nil, err
-	}
-
-	if err = k.root.genCert(rootTmpl, &k.root); err != nil {
-		return nil, err
-	}
-	if err = k.server.genCert(serverTmpl, &k.root); err != nil {
-		return nil, err
-	}
-	if err = k.client.genCert(clientTmpl, &k.root); err != nil {
-		return nil, err
-	}
-	return k, nil
-}
+func newKeys() (k *keys, err error) { _ = "STUB: not implemented"; return nil, nil }
 
 var rootTmpl = &x509.Certificate{
 	SerialNumber: big.NewInt(1),
@@ -161,22 +118,7 @@ var clientTmpl = &x509.Certificate{
 
 // NewTLSConfig creates a suitable TLS configuration, using
 // either a server or client.  A self-signed CA Cert is included.
-func NewTLSConfig(server bool) (*tls.Config, error) {
-	cfg := &tls.Config{}
-
-	keys, err := newKeys()
-	if err != nil {
-		return nil, err
-	}
-
-	if server {
-		cfg.Certificates = append(cfg.Certificates, keys.server.pair)
-	} else {
-		cfg.Certificates = append(cfg.Certificates, keys.client.pair)
-	}
-	cfg.InsecureSkipVerify = true
-	return cfg, nil
-}
+func NewTLSConfig(server bool) (*tls.Config, error) { _ = "STUB: not implemented"; return nil, nil }
 
 var lock sync.Mutex
 var clientConfig *tls.Config
@@ -184,21 +126,4 @@ var serverConfig *tls.Config
 
 // GetTLSConfig is like NewTLSConfig, but it caches to avoid regenerating
 // key material pointlessly.
-func GetTLSConfig(server bool) (*tls.Config, error) {
-	var err error
-	var cfg *tls.Config
-	lock.Lock()
-	if server {
-		if cfg = serverConfig; cfg == nil {
-			cfg, err = NewTLSConfig(true)
-			serverConfig = cfg
-		}
-	} else {
-		if cfg = clientConfig; cfg == nil {
-			cfg, err = NewTLSConfig(false)
-			clientConfig = cfg
-		}
-	}
-	lock.Unlock()
-	return cfg, err
-}
+func GetTLSConfig(server bool) (*tls.Config, error) { _ = "STUB: not implemented"; return nil, nil }

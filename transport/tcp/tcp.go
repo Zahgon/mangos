@@ -17,10 +17,8 @@
 package tcp
 
 import (
-	"context"
 	"net"
 	"sync"
-	"time"
 
 	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
@@ -45,79 +43,22 @@ type dialer struct {
 }
 
 func (d *dialer) Dial() (_ transport.Pipe, err error) {
-	conn, err := d.d.Dial("tcp", d.addr)
-	if err != nil {
-		return nil, err
-	}
-
-	p := transport.NewConnPipe(conn, d.proto)
-	d.lock.Lock()
-	p.SetOption(mangos.OptionMaxRecvSize, d.maxRecvSize)
-	d.lock.Unlock()
-	d.hs.Start(p)
-	return d.hs.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
-func (d *dialer) SetOption(n string, v interface{}) error {
-	d.lock.Lock()
-	defer d.lock.Unlock()
+func (d *dialer) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			d.maxRecvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAliveTime:
-		if b, ok := v.(time.Duration); ok {
-			d.d.KeepAlive = b
-			return nil
-		}
-		return mangos.ErrBadValue
+// The following options exist *only* for compatibility reasons.
+// Remove them from new code.
 
-	// The following options exist *only* for compatibility reasons.
-	// Remove them from new code.
+// Enable (default time)
 
-	case mangos.OptionKeepAlive:
-		if b, ok := v.(bool); ok {
-			if b {
-				d.d.KeepAlive = 0 // Enable (default time)
-			} else {
-				d.d.KeepAlive = -1 // Disable
-			}
-			return nil
-		}
-		return mangos.ErrBadValue
-
-	case mangos.OptionNoDelay:
-		if _, ok := v.(bool); ok {
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-	return mangos.ErrBadOption
-}
+// Disable
 
 func (d *dialer) GetOption(n string) (interface{}, error) {
-	d.lock.Lock()
-	defer d.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return d.maxRecvSize, nil
-	case mangos.OptionKeepAliveTime:
-		return d.d.KeepAlive, nil
-	case mangos.OptionNoDelay:
-		return true, nil
-	case mangos.OptionKeepAlive:
-		if d.d.KeepAlive >= 0 {
-			return true, nil
-		}
-		return false, nil
-
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type listener struct {
@@ -134,168 +75,47 @@ type listener struct {
 }
 
 func (l *listener) Accept() (transport.Pipe, error) {
-
-	if l.l == nil {
-		return nil, mangos.ErrClosed
-	}
-	return l.handshaker.Wait()
+	_ = "STUB: not implemented"
+	return *new(transport.Pipe), nil
 }
 
-func (l *listener) Listen() (err error) {
-	select {
-	case <-l.closeq:
-		return mangos.ErrClosed
-	default:
-	}
-	l.l, err = l.lc.Listen(context.Background(), "tcp", l.addr)
-	if err != nil {
-		return
-	}
-	l.bound = l.l.Addr()
-	go func() {
-		for {
-			conn, err := l.l.Accept()
-			if err != nil {
-				select {
-				case <-l.closeq:
-					return
-				default:
-					// We probably should be checking
-					// if this is a temporary error.
-					// If we run out of files we will
-					// spin hard here.
-					time.Sleep(time.Millisecond)
-					continue
-				}
-			}
-			p := transport.NewConnPipe(conn, l.proto)
-			l.lock.Lock()
-			p.SetOption(mangos.OptionMaxRecvSize, l.maxRecvSize)
-			l.lock.Unlock()
-			l.handshaker.Start(p)
-		}
-	}()
-	return
-}
+func (l *listener) Listen() (err error) { _ = "STUB: not implemented"; return nil }
 
-func (l *listener) Address() string {
-	if b := l.bound; b != nil {
-		return "tcp://" + b.String()
-	}
-	return "tcp://" + l.addr
-}
+// We probably should be checking
+// if this is a temporary error.
+// If we run out of files we will
+// spin hard here.
 
-func (l *listener) Close() error {
-	l.once.Do(func() {
-		close(l.closeq)
-		if l.l != nil {
-			_ = l.l.Close()
-		}
-		l.handshaker.Close()
-	})
-	return nil
-}
+func (l *listener) Address() string { _ = "STUB: not implemented"; return "" }
 
-func (l *listener) SetOption(n string, v interface{}) error {
-	l.lock.Lock()
-	defer l.lock.Unlock()
+func (l *listener) Close() error { _ = "STUB: not implemented"; return nil }
 
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		if b, ok := v.(int); ok {
-			l.maxRecvSize = b
-			return nil
-		}
-		return mangos.ErrBadValue
-	case mangos.OptionKeepAliveTime:
-		if b, ok := v.(time.Duration); ok {
-			l.lc.KeepAlive = b
-			return nil
-		}
-		return mangos.ErrBadValue
+func (l *listener) SetOption(n string, v interface{}) error { _ = "STUB: not implemented"; return nil }
 
-	// The following options exist *only* for compatibility reasons.
-	// Remove them from new code.
+// The following options exist *only* for compatibility reasons.
+// Remove them from new code.
 
-	case mangos.OptionKeepAlive:
-		if b, ok := v.(bool); ok {
-			if b {
-				l.lc.KeepAlive = 0 // Enable (default time)
-			} else {
-				l.lc.KeepAlive = -1 // Disable
-			}
-			return nil
-		}
-		return mangos.ErrBadValue
+// Enable (default time)
 
-	case mangos.OptionNoDelay:
-		if _, ok := v.(bool); ok {
-			return nil
-		}
-		return mangos.ErrBadValue
-	}
-	return mangos.ErrBadOption
-}
+// Disable
 
 func (l *listener) GetOption(n string) (interface{}, error) {
-	l.lock.Lock()
-	defer l.lock.Unlock()
-
-	switch n {
-	case mangos.OptionMaxRecvSize:
-		return l.maxRecvSize, nil
-	case mangos.OptionKeepAliveTime:
-		return l.lc.KeepAlive, nil
-	case mangos.OptionNoDelay:
-		return true, nil
-	case mangos.OptionKeepAlive:
-		if l.lc.KeepAlive >= 0 {
-			return true, nil
-		}
-		return false, nil
-	}
-	return nil, mangos.ErrBadOption
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type tcpTran int
 
-func (t tcpTran) Scheme() string {
-	return "tcp"
-}
+func (t tcpTran) Scheme() string { _ = "STUB: not implemented"; return "" }
 
 func (t tcpTran) NewDialer(addr string, sock mangos.Socket) (transport.Dialer, error) {
-	var err error
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-
-	// check to ensure the provided addr resolves correctly.
-	if _, err = transport.ResolveTCPAddr(addr); err != nil {
-		return nil, err
-	}
-
-	d := &dialer{
-		addr:  addr,
-		proto: sock.Info(),
-		hs:    transport.NewConnHandshaker(),
-	}
-
-	return d, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Dialer), nil
 }
 
+// check to ensure the provided addr resolves correctly.
+
 func (t tcpTran) NewListener(addr string, sock mangos.Socket) (transport.Listener, error) {
-	var err error
-	l := &listener{
-		proto:  sock.Info(),
-		closeq: make(chan struct{}),
-	}
-
-	if addr, err = transport.StripScheme(t, addr); err != nil {
-		return nil, err
-	}
-
-	l.addr = addr
-
-	l.handshaker = transport.NewConnHandshaker()
-	return l, nil
+	_ = "STUB: not implemented"
+	return *new(transport.Listener), nil
 }

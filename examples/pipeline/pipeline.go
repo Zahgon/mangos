@@ -17,75 +17,29 @@
 //
 // To use:
 //
-//   $ go build .
-//   $ url=tcp://127.0.0.1:40899
-//   $ ./pipeline node0 $url & node0=$! && sleep 1
-//   $ ./pipeline node1 $url "Hello, World."
-//   $ ./pipeline node1 $url "Goodbye."
-//   $ kill $node0
-//
+//	$ go build .
+//	$ url=tcp://127.0.0.1:40899
+//	$ ./pipeline node0 $url & node0=$! && sleep 1
+//	$ ./pipeline node1 $url "Hello, World."
+//	$ ./pipeline node1 $url "Goodbye."
+//	$ kill $node0
 package main
 
 import (
 	"fmt"
 	"os"
-	"time"
-
-	"go.nanomsg.org/mangos/v3"
-	"go.nanomsg.org/mangos/v3/protocol/pull"
-	"go.nanomsg.org/mangos/v3/protocol/push"
 
 	// register transports
 	_ "go.nanomsg.org/mangos/v3/transport/all"
 )
 
-func die(format string, v ...interface{}) {
-	fmt.Fprintln(os.Stderr, fmt.Sprintf(format, v...))
-	os.Exit(1)
-}
+func die(format string, v ...interface{}) { _ = "STUB: not implemented"; return }
 
-func node0(url string) {
-	var sock mangos.Socket
-	var err error
-	var msg []byte
-	if sock, err = pull.NewSocket(); err != nil {
-		die("can't get new pull socket: %s", err)
-	}
-	if err = sock.Listen(url); err != nil {
-		die("can't listen on pull socket: %s", err.Error())
-	}
-	for {
-		// Could also use sock.RecvMsg to get header
-		msg, err = sock.Recv()
-		if err != nil {
-			die("cannot receive from mangos Socket: %s", err.Error())
-		}
-		fmt.Printf("NODE0: RECEIVED \"%s\"\n", msg)
+func node0(url string) { _ = "STUB: not implemented"; return }
 
-		if string(msg) == "STOP" {
-			fmt.Println("NODE0: STOPPING")
-			return
-		}
-	}
-}
+// Could also use sock.RecvMsg to get header
 
-func node1(url string, msg string) {
-	var sock mangos.Socket
-	var err error
-
-	if sock, err = push.NewSocket(); err != nil {
-		die("can't get new push socket: %s", err.Error())
-	}
-	if err = sock.Dial(url); err != nil {
-		die("can't dial on push socket: %s", err.Error())
-	}
-	fmt.Printf("NODE1: SENDING \"%s\"\n", msg)
-	if err = sock.Send([]byte(msg)); err != nil {
-		die("can't send message on push socket: %s", err.Error())
-	}
-	time.Sleep(time.Second / 10)
-	sock.Close()
-}
+func node1(url string, msg string) { _ = "STUB: not implemented"; return }
 
 func main() {
 	if len(os.Args) > 2 && os.Args[1] == "node0" {

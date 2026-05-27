@@ -20,7 +20,6 @@ package ipc
 import (
 	"net"
 
-	"go.nanomsg.org/mangos/v3"
 	"go.nanomsg.org/mangos/v3/transport"
 )
 
@@ -49,19 +48,7 @@ import (
 // }
 import "C"
 
-func getPeer(c *net.UnixConn, pipe transport.ConnPipe) {
-	if f, err := c.File(); err == nil {
-		mc := &C.mycred_t{}
-		if C.getucred(C.int(f.Fd()), mc) == 0 {
-			pipe.SetOption(mangos.OptionPeerPID, int(mc.pid))
-			pipe.SetOption(mangos.OptionPeerUID, int(mc.uid))
-			pipe.SetOption(mangos.OptionPeerGID, int(mc.gid))
-			pipe.SetOption(mangos.OptionPeerZone, int(mc.zid))
-		}
-	}
-}
+func getPeer(c *net.UnixConn, pipe transport.ConnPipe) { _ = "STUB: not implemented"; return }
 
 // getZone exists to support testing.
-func getZone() int {
-	return int(C.getzoneid())
-}
+func getZone() int { _ = "STUB: not implemented"; return 0 }

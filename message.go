@@ -16,7 +16,6 @@ package mangos
 
 import (
 	"sync"
-	"sync/atomic"
 )
 
 // Message encapsulates the messages that we exchange back and forth.  The
@@ -51,13 +50,7 @@ type msgCacheInfo struct {
 	pool    *sync.Pool
 }
 
-func newMsg(sz int) *Message {
-	m := &Message{}
-	m.bbuf = make([]byte, 0, sz)
-	m.hbuf = make([]byte, 0, 32)
-	m.bsize = sz
-	return m
-}
+func newMsg(sz int) *Message { _ = "STUB: not implemented"; return nil }
 
 // We can tweak these!
 var messageCache = []msgCacheInfo{
@@ -108,26 +101,13 @@ var messageCache = []msgCacheInfo{
 // While this is not strictly necessary thanks to GC, doing so allows
 // for the resources to be recycled without engaging GC.  This can have
 // rather substantial benefits for performance.
-func (m *Message) Free() {
-	if m != nil {
-		if atomic.AddInt32(&m.refcnt, -1) == 0 {
-			for i := range messageCache {
-				if m.bsize == messageCache[i].maxbody {
-					messageCache[i].pool.Put(m)
-					return
-				}
-			}
-		}
-	}
-}
+func (m *Message) Free() { _ = "STUB: not implemented"; return }
 
 // Clone bumps the reference count on the message, allowing it to be
 // shared.  Callers of this MUST ensure that the message is never modified.
 // If a read-only copy needs to be made "unique", callers can do so by
 // using the Uniq function.
-func (m *Message) Clone() {
-	atomic.AddInt32(&m.refcnt, 1)
-}
+func (m *Message) Clone() { _ = "STUB: not implemented"; return }
 
 // MakeUnique ensures that the message is not shared.  If the reference
 // count on the message is one, then the message is returned as is.
@@ -140,43 +120,14 @@ func (m *Message) Clone() {
 //
 // Note that transports always should call this on their transmit path
 // if they are going to modify the message.  (Most do not.)
-func (m *Message) MakeUnique() *Message {
-	if atomic.LoadInt32(&m.refcnt) == 1 {
-		return m
-	}
-	d := m.Dup()
-	m.Free()
-	return d
-}
+func (m *Message) MakeUnique() *Message { _ = "STUB: not implemented"; return nil }
 
 //
 
 // Dup creates a "duplicate" message.  The message is made as a
 // deep copy, so the resulting message is safe to modify.
-func (m *Message) Dup() *Message {
-	dup := NewMessage(len(m.Body))
-	dup.Body = append(dup.Body, m.Body...)
-	dup.Header = append(dup.Header, m.Header...)
-	dup.Pipe = m.Pipe
-	return dup
-}
+func (m *Message) Dup() *Message { _ = "STUB: not implemented"; return nil }
 
 // NewMessage is the supported way to obtain a new Message.  This makes
 // use of a "cache" which greatly reduces the load on the garbage collector.
-func NewMessage(sz int) *Message {
-	var m *Message
-	for i := range messageCache {
-		if sz < messageCache[i].maxbody {
-			m = messageCache[i].pool.Get().(*Message)
-			break
-		}
-	}
-	if m == nil {
-		m = newMsg(sz)
-	}
-
-	m.Body = m.bbuf
-	m.Header = m.hbuf
-	atomic.StoreInt32(&m.refcnt, 1)
-	return m
-}
+func NewMessage(sz int) *Message { _ = "STUB: not implemented"; return nil }

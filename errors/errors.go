@@ -21,10 +21,12 @@ package errors
 type err string
 
 func (e err) Error() string {
-	return string(e)
+	_ = "STUB: not implemented"
+
+	// Predefined error values.
+	return ""
 }
 
-// Predefined error values.
 const (
 	ErrBadAddr     = err("invalid address")
 	ErrBadHeader   = err("invalid header received")
